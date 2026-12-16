@@ -1,0 +1,145 @@
+{
+  "chapters": [
+    {
+      "id": 1,
+      "stage": "뼈대",
+      "title": "1형식 + be동사",
+      "goal": "주어와 동사 두 낱말이 바로 나온다",
+      "builds": "I work. / He is here.",
+      "skills": ["skeleton", "be-form", "article-a", "article-the", "article-none", "possessive", "prep-place", "plural-noun", "word-order"],
+      "allowed": "주어 + 동사, 주어 + be동사 + 장소. 현재형만. 목적어·보어·과거·will은 쓰지 않는다",
+      "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
+    },
+    {
+      "id": 2,
+      "stage": "뼈대",
+      "title": "3형식 — 목적어",
+      "goal": "동사 뒤에 목적어를 붙인다",
+      "builds": "I read the book.",
+      "skills": ["verb-s", "object-order"],
+      "allowed": "1장의 문형 + 일반동사 + 목적어. 현재형만. 보어·과거·will은 쓰지 않는다",
+      "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
+    },
+    {
+      "id": 3,
+      "stage": "뼈대",
+      "title": "2형식 — 보어",
+      "goal": "보어와 목적어를 구분해 쓴다",
+      "builds": "She looks tired.",
+      "skills": ["complement-adj", "am-vs-like"],
+      "allowed": "1~2장의 문형 + 주어 + 동사 + 보어(형용사). 현재형만. 과거·will은 쓰지 않는다",
+      "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
+    },
+    {
+      "id": 4,
+      "stage": "뼈대",
+      "title": "시제 3개",
+      "goal": "때 말을 보고 현재·과거·will을 골라 쓴다",
+      "builds": "I met / I will meet",
+      "skills": ["tense-choice", "past-regular", "past-irregular", "will-base"],
+      "allowed": "1~3장의 문형 + 현재·과거·will. 진행형·완료형·관계절·to부정사는 쓰지 않는다",
+      "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
+    },
+    {
+      "id": 5,
+      "stage": "살",
+      "title": "전치사구",
+      "goal": "장소 → 시간 순서로 붙인다",
+      "builds": "at the library yesterday",
+      "skills": [],
+      "allowed": "1~4장의 문형 + 전치사구",
+      "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
+    },
+    {
+      "id": 6,
+      "stage": "살",
+      "title": "to부정사 · 동명사",
+      "goal": "동사를 명사 자리에 쓴다",
+      "builds": "I want to go / I like reading",
+      "skills": [],
+      "allowed": "1~5장의 문형 + to부정사·동명사",
+      "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
+    },
+    {
+      "id": 7,
+      "stage": "살",
+      "title": "분사",
+      "goal": "명사를 뒤에서 꾸민다",
+      "builds": "the man sitting there",
+      "skills": [],
+      "allowed": "1~6장의 문형 + 분사구",
+      "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
+    },
+    {
+      "id": 8,
+      "stage": "살",
+      "title": "관계대명사",
+      "goal": "who · which · that으로 꾸민다",
+      "builds": "the man who lives next door",
+      "skills": [],
+      "allowed": "1~7장의 문형 + 관계대명사절",
+      "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
+    },
+    {
+      "id": 9,
+      "stage": "연결",
+      "title": "현재완료",
+      "goal": "have + p.p.와 과거를 가른다",
+      "builds": "I have finished vs I finished",
+      "skills": [],
+      "allowed": "1~8장의 문형 + 현재완료",
+      "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
+    },
+    {
+      "id": 10,
+      "stage": "연결",
+      "title": "조동사 뉘앙스",
+      "goal": "can · should · have to를 뜻에 맞게 쓴다",
+      "builds": "You don't have to go",
+      "skills": [],
+      "allowed": "1~9장의 문형 + 조동사",
+      "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
+    },
+    {
+      "id": 11,
+      "stage": "연결",
+      "title": "접속사",
+      "goal": "문장 두 개를 잇는다",
+      "builds": "because · although · if · when",
+      "skills": [],
+      "allowed": "1~10장의 문형 + 접속사",
+      "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
+    },
+    {
+      "id": 12,
+      "stage": "연결",
+      "title": "연어",
+      "goal": "통째로 외운 짝을 쓴다",
+      "builds": "good at · do a favor · take care of",
+      "skills": [],
+      "allowed": "1~11장의 문형 + 연어",
+      "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
+    }
+  ],
+  "skills": [
+    { "id": "skeleton", "label": "주어 + 동사가 있다", "chapter": 1, "why": "영어 문장에는 동사가 꼭 하나 있어야 한다. 한국어 \"~이다\", \"~에 있다\"도 영어에서는 동사 자리를 채워야 한다.", "example": "I am sick today." },
+    { "id": "be-form", "label": "am / is / are 고르기", "chapter": 1, "why": "be동사는 주어를 따라간다. I는 am, 하나는 is, 여럿과 you는 are다.", "example": "The keys are in my bag." },
+    { "id": "article-a", "label": "하나에 a / an", "chapter": 1, "why": "\"그\"가 아니고 셀 수 있는 것 하나면 앞에 a를 붙인다. 모음 소리로 시작하면 an이다.", "example": "She has a dog." },
+    { "id": "article-the", "label": "\"그\"에 the", "chapter": 1, "why": "서로 어느 것인지 아는 \"그 ~\"에는 the를 붙인다.", "example": "The book is on the desk." },
+    { "id": "article-none", "label": "관사 없이 쓰기", "chapter": 1, "why": "셀 수 없는 것이나 일반적으로 말하는 것 앞은 비워 둔다. 대명사 앞에도 관사를 쓰지 않는다.", "example": "She drinks coffee every morning." },
+    { "id": "possessive", "label": "my · your · her · our", "chapter": 1, "why": "\"내 ~\", \"그녀의 ~\"는 my, her로 쓴다. my와 the를 같이 쓰지 않는다.", "example": "My phone is on my desk." },
+    { "id": "prep-place", "label": "in · on · at · to 고르기", "chapter": 1, "why": "안에 있으면 in, 위에 닿아 있으면 on, 한 지점이면 at, 그쪽으로 가면 to다.", "example": "He goes to school." },
+    { "id": "plural-noun", "label": "명사 복수 -s", "chapter": 1, "why": "셀 수 있는 것이 여럿이면 명사에 -s를 붙인다.", "example": "The books are on my desk." },
+    { "id": "verb-s", "label": "3인칭 단수 -s", "chapter": 2, "why": "주어가 he·she·it처럼 하나이고 지금 늘 하는 일이면 동사에 -s가 붙는다. 주어가 여럿이거나 I·you면 붙이지 않는다.", "example": "He drinks water. / They drink water." },
+    { "id": "object-order", "label": "동사 바로 뒤에 목적어", "chapter": 2, "why": "\"~을/를\"은 동사 바로 뒤에 온다. 동사와 목적어 사이에 in·at 같은 말을 넣지 않는다.", "example": "I read the book." },
+    { "id": "complement-adj", "label": "보어 자리에 형용사", "chapter": 3, "why": "look·feel·sound 뒤에는 상태를 말하는 형용사가 온다. -ly로 끝나는 부사를 쓰지 않는다.", "example": "She looks tired." },
+    { "id": "am-vs-like", "label": "상태(am)와 동사(like) 가르기", "chapter": 3, "why": "상태는 be동사로(I am hungry), 하는 일은 동사로(I like coffee) 말한다. 둘을 한 문장에 같이 쓰지 않는다.", "example": "I am hungry. / I like coffee." },
+    { "id": "tense-choice", "label": "때 말을 보고 시제 고르기", "chapter": 4, "why": "때 말이 시제를 정한다. 매일·늘이면 현재, 어제·지난이면 과거, 내일·다음이면 will이다.", "example": "He drinks coffee every day. / He drank coffee yesterday. / He will drink coffee tomorrow." },
+    { "id": "past-regular", "label": "과거 -ed", "chapter": 4, "why": "지난 일은 동사에 -ed를 붙인다.", "example": "I cleaned my room yesterday." },
+    { "id": "past-irregular", "label": "불규칙 과거", "chapter": 4, "why": "몇몇 동사는 -ed를 붙이지 않고 모양이 바뀐다. go → went, eat → ate, drive → drove.", "example": "He drove to work yesterday." },
+    { "id": "will-base", "label": "will 뒤는 동사 그대로", "chapter": 4, "why": "will 뒤에는 동사를 아무것도 붙이지 않은 모양으로 쓴다. -s도 -ed도 없다.", "example": "She will read the book tomorrow." },
+    { "id": "word-order", "label": "어순", "chapter": 1, "why": "영어는 주어 → 동사 → 목적어/보어 → 장소 → 때 순서로 놓는다.", "example": "I met my friend at the library yesterday." },
+    { "id": "spelling", "label": "철자", "chapter": 1, "why": "문법은 맞고 철자만 다르다.", "example": "" },
+    { "id": "vocab", "label": "낱말", "chapter": 1, "why": "문장 틀은 맞고 낱말이 다르다.", "example": "" }
+  ]
+}

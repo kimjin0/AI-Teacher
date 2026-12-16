@@ -1,0 +1,797 @@
+[
+ {
+  "level": "prep",
+  "words": [
+   "The",
+   "book",
+   "on",
+   "the",
+   "table",
+   "belongs",
+   "to",
+   "my",
+   "sister."
+  ],
+  "subject": 1,
+  "verb": 5,
+  "spans": [
+   {
+    "s": 2,
+    "e": 4,
+    "t": "prep"
+   },
+   {
+    "s": 6,
+    "e": 8,
+    "t": "prep"
+   }
+  ],
+  "skel": "The <span class=\"s\">book</span> <span class=\"v\">belongs</span>",
+  "ko": "그 책은 (내 여동생에게) 속한다.",
+  "why": "<code>on the table</code>을 지우면 <code>The book belongs</code>만 남습니다. 바로 앞에 있는 <code>table</code>이 주어처럼 보이지만, 전치사 <code>on</code> 뒤에 묶여 있어서 주어가 될 수 없어요.",
+  "verbForm": "현재시제 · 3인칭 단수",
+  "verbWhy": "주어 <code>book</code>이 단수라서 <code>-s</code>가 붙었다. 바로 앞의 <code>table</code>에 끌리지 않는 게 핵심.",
+  "pattern": "1형식 · 주어 + 동사",
+  "parts": [
+   [
+    "The book",
+    "주어",
+    "s"
+   ],
+   [
+    "belongs",
+    "동사",
+    "v"
+   ],
+   [
+    "to my sister",
+    "수식어",
+    "m"
+   ]
+  ],
+  "verbKo": "속하다, ~의 것이다",
+  "skelKo": "그 책은 속한다",
+  "fullKo": "탁자 위에 있는 그 책은 내 여동생 것이다.",
+  "ipa": "ðə ˈbʊk ɑn ðə ˈteɪbl̩ bɪˈlɔŋz tə maɪ ˈsɪstər",
+  "verbIpa": "bɪˈlɔŋz"
+ },
+ {
+  "level": "prep",
+  "words": [
+   "One",
+   "of",
+   "my",
+   "friends",
+   "works",
+   "at",
+   "a",
+   "hospital",
+   "in",
+   "Seoul."
+  ],
+  "subject": 0,
+  "verb": 4,
+  "spans": [
+   {
+    "s": 1,
+    "e": 3,
+    "t": "prep"
+   },
+   {
+    "s": 5,
+    "e": 7,
+    "t": "prep"
+   },
+   {
+    "s": 8,
+    "e": 9,
+    "t": "prep"
+   }
+  ],
+  "skel": "<span class=\"s\">One</span> <span class=\"v\">works</span>",
+  "ko": "(내 친구들 중) 한 명이 (서울의 병원에서) 일한다.",
+  "why": "주어는 <code>friends</code>가 아니라 <code>One</code>입니다. 그래서 동사도 <code>work</code>가 아니라 <code>works</code>예요. <code>of my friends</code>처럼 전치사구가 주어 뒤에 붙으면 수 일치를 틀리기 쉬운 대표적인 자리입니다.",
+  "verbForm": "현재시제 · 3인칭 단수",
+  "verbWhy": "주어가 <code>friends</code>가 아니라 <code>One</code>이라 단수다. <code>work</code>가 아니라 <code>works</code>.",
+  "pattern": "1형식 · 주어 + 동사",
+  "parts": [
+   [
+    "One",
+    "주어",
+    "s"
+   ],
+   [
+    "works",
+    "동사",
+    "v"
+   ],
+   [
+    "at a hospital in Seoul",
+    "수식어",
+    "m"
+   ]
+  ],
+  "verbKo": "일하다",
+  "skelKo": "한 명이 일한다",
+  "fullKo": "내 친구들 중 한 명은 서울의 한 병원에서 일한다.",
+  "ipa": "ˈwʌn əv maɪ ˈfrɛndz ˈwɜrks ət ə ˈhɑspɪtl̩ ɪn ˈsoʊl",
+  "verbIpa": "wɜrks"
+ },
+ {
+  "level": "prep",
+  "words": [
+   "The",
+   "price",
+   "of",
+   "these",
+   "shoes",
+   "seems",
+   "too",
+   "high."
+  ],
+  "subject": 1,
+  "verb": 5,
+  "spans": [
+   {
+    "s": 2,
+    "e": 4,
+    "t": "prep"
+   }
+  ],
+  "skel": "The <span class=\"s\">price</span> <span class=\"v\">seems</span> too high",
+  "ko": "(이 신발의) 가격이 너무 비싸 보인다.",
+  "why": "<code>shoes</code>는 복수지만 주어가 아닙니다. 주어 <code>price</code>가 단수라서 <code>seems</code>로 받았어요.",
+  "verbForm": "현재시제 · 3인칭 단수",
+  "verbWhy": "주어 <code>price</code>가 단수. <code>shoes</code>가 복수여도 동사는 주어만 따라간다.",
+  "pattern": "2형식 · 주어 + 동사 + 보어",
+  "parts": [
+   [
+    "The price",
+    "주어",
+    "s"
+   ],
+   [
+    "seems",
+    "동사",
+    "v"
+   ],
+   [
+    "too high",
+    "보어",
+    ""
+   ]
+  ],
+  "verbKo": "~해 보이다",
+  "skelKo": "가격이 너무 비싸 보인다",
+  "fullKo": "이 신발의 가격은 너무 비싸 보인다.",
+  "ipa": "ðə ˈpraɪs əv ðiz ˈʃuz ˈsimz ˈtu ˈhaɪ",
+  "verbIpa": "simz"
+ },
+ {
+  "level": "participle",
+  "words": [
+   "The",
+   "man",
+   "sitting",
+   "on",
+   "the",
+   "bench",
+   "is",
+   "my",
+   "uncle."
+  ],
+  "subject": 1,
+  "verb": 6,
+  "spans": [
+   {
+    "s": 2,
+    "e": 5,
+    "t": "participle"
+   }
+  ],
+  "hints": {
+   "2": "<code>sitting</code>은 -ing 형태라 동사처럼 보이지만 시제가 없어요. 과거인지 현재인지 알 수 없죠. 시제를 가진 건 <code>is</code>입니다."
+  },
+  "skel": "The <span class=\"s\">man</span> <span class=\"v\">is</span> my uncle",
+  "ko": "(벤치에 앉아 있는) 그 남자는 내 삼촌이다.",
+  "why": "<code>sitting on the bench</code> 전체가 <code>man</code>을 꾸미는 덩어리입니다. 한국어의 \"벤치에 앉아 있는\"에 해당해요.",
+  "verbForm": "be동사 현재 · 3인칭 단수",
+  "verbWhy": "<code>sitting</code>은 시제가 없어 동사가 될 수 없다. 시제를 든 건 <code>is</code>.",
+  "pattern": "2형식 · 주어 + 동사 + 보어",
+  "parts": [
+   [
+    "The man",
+    "주어",
+    "s"
+   ],
+   [
+    "is",
+    "동사",
+    "v"
+   ],
+   [
+    "my uncle",
+    "보어",
+    ""
+   ]
+  ],
+  "verbKo": "~이다",
+  "skelKo": "그 남자는 내 삼촌이다",
+  "fullKo": "벤치에 앉아 있는 그 남자는 내 삼촌이다.",
+  "ipa": "ðə ˈmæn ˈsɪtɪŋ ɑn ðə ˈbɛntʃ ɪz maɪ ˈʌŋkl̩",
+  "verbIpa": "ɪz"
+ },
+ {
+  "level": "participle",
+  "words": [
+   "The",
+   "letter",
+   "written",
+   "by",
+   "my",
+   "grandmother",
+   "still",
+   "remains",
+   "in",
+   "the",
+   "box."
+  ],
+  "subject": 1,
+  "verb": 7,
+  "spans": [
+   {
+    "s": 2,
+    "e": 5,
+    "t": "participle"
+   },
+   {
+    "s": 8,
+    "e": 10,
+    "t": "prep"
+   }
+  ],
+  "hints": {
+   "2": "<code>written</code>은 과거분사(p.p.)예요. 앞에 조동사(have, be)가 없으면 동사가 아니라 수식어입니다."
+  },
+  "skel": "The <span class=\"s\">letter</span> <span class=\"v\">remains</span>",
+  "ko": "(할머니가 쓰신) 그 편지는 아직 (상자 안에) 남아 있다.",
+  "why": "<code>written</code>은 \"쓰여진\"이라는 뜻의 수식어입니다. <code>was written</code>처럼 be동사가 앞에 있어야 진짜 동사가 돼요.",
+  "verbForm": "현재시제 · 3인칭 단수",
+  "verbWhy": "<code>written</code>은 앞에 be나 have가 없어 수식어다. <code>was written</code>이었다면 동사가 된다.",
+  "pattern": "1형식 · 주어 + 동사",
+  "parts": [
+   [
+    "The letter",
+    "주어",
+    "s"
+   ],
+   [
+    "remains",
+    "동사",
+    "v"
+   ],
+   [
+    "in the box",
+    "수식어",
+    "m"
+   ]
+  ],
+  "verbKo": "남아 있다",
+  "skelKo": "그 편지는 남아 있다",
+  "fullKo": "할머니가 쓰신 그 편지는 아직 상자 안에 남아 있다.",
+  "ipa": "ðə ˈlɛtər ˈrɪtn̩ baɪ maɪ ˈɡrænmʌðər ˈstɪl rɪˈmeɪnz ɪn ðə ˈbɑks",
+  "verbIpa": "rɪˈmeɪnz"
+ },
+ {
+  "level": "participle",
+  "words": [
+   "The",
+   "people",
+   "waiting",
+   "for",
+   "the",
+   "bus",
+   "looked",
+   "cold."
+  ],
+  "subject": 1,
+  "verb": 6,
+  "spans": [
+   {
+    "s": 2,
+    "e": 5,
+    "t": "participle"
+   }
+  ],
+  "skel": "The <span class=\"s\">people</span> <span class=\"v\">looked</span> cold",
+  "ko": "(버스를 기다리던) 사람들은 추워 보였다.",
+  "why": "<code>waiting</code> 앞에 <code>were</code>가 없다는 점에 주목하세요. be동사가 없으면 -ing는 동사가 아니라 수식어입니다.",
+  "verbForm": "과거시제",
+  "verbWhy": "과거형은 주어가 단수든 복수든 모양이 같다. <code>people</code>이 복수여도 <code>looked</code> 그대로.",
+  "pattern": "2형식 · 주어 + 동사 + 보어",
+  "parts": [
+   [
+    "The people",
+    "주어",
+    "s"
+   ],
+   [
+    "looked",
+    "동사",
+    "v"
+   ],
+   [
+    "cold",
+    "보어",
+    ""
+   ]
+  ],
+  "verbKo": "~해 보였다",
+  "skelKo": "사람들은 추워 보였다",
+  "fullKo": "버스를 기다리던 사람들은 추워 보였다.",
+  "ipa": "ðə ˈpipl̩ ˈweɪtɪŋ fər ðə ˈbʌs ˈlʊkt ˈkoʊld",
+  "verbIpa": "lʊkt"
+ },
+ {
+  "level": "relative",
+  "words": [
+   "The",
+   "man",
+   "who",
+   "lives",
+   "next",
+   "door",
+   "works",
+   "at",
+   "a",
+   "bank."
+  ],
+  "subject": 1,
+  "verb": 6,
+  "spans": [
+   {
+    "s": 2,
+    "e": 5,
+    "t": "relative"
+   },
+   {
+    "s": 7,
+    "e": 9,
+    "t": "prep"
+   }
+  ],
+  "hints": {
+   "3": "<code>lives</code>는 <code>who</code>절 안의 동사예요. 관계대명사절은 자기만의 동사를 따로 가집니다."
+  },
+  "skel": "The <span class=\"s\">man</span> <span class=\"v\">works</span>",
+  "ko": "(옆집에 사는) 그 남자는 (은행에서) 일한다.",
+  "why": "동사처럼 보이는 단어가 <code>lives</code>와 <code>works</code> 둘입니다. <code>who</code>부터 <code>door</code>까지를 괄호로 묶어 지우면 <code>The man works</code>가 남아요. 괄호 안에 들어간 동사는 뼈대가 아닙니다.",
+  "verbForm": "현재시제 · 3인칭 단수",
+  "verbWhy": "<code>lives</code>와 <code>works</code> 둘 다 3인칭 단수형이지만, <code>lives</code>의 주어는 <code>who</code>(= man)이고 <code>works</code>의 주어가 진짜 주어다.",
+  "pattern": "1형식 · 주어 + 동사",
+  "parts": [
+   [
+    "The man",
+    "주어",
+    "s"
+   ],
+   [
+    "works",
+    "동사",
+    "v"
+   ],
+   [
+    "at a bank",
+    "수식어",
+    "m"
+   ]
+  ],
+  "verbKo": "일하다",
+  "skelKo": "그 남자는 일한다",
+  "fullKo": "옆집에 사는 그 남자는 은행에서 일한다.",
+  "ipa": "ðə ˈmæn hu ˈlɪvz ˈnɛkst ˈdɔr ˈwɜrks ət ə ˈbæŋk",
+  "verbIpa": "wɜrks"
+ },
+ {
+  "level": "relative",
+  "words": [
+   "The",
+   "book",
+   "that",
+   "I",
+   "bought",
+   "yesterday",
+   "was",
+   "very",
+   "interesting."
+  ],
+  "subject": 1,
+  "verb": 6,
+  "spans": [
+   {
+    "s": 2,
+    "e": 5,
+    "t": "relative"
+   }
+  ],
+  "hints": {
+   "3": "<code>I</code>는 <code>that</code>절 안의 주어예요. 주절의 주어가 아닙니다.",
+   "4": "<code>bought</code>의 주어는 <code>I</code>입니다. <code>that</code>절 안에 주어+동사가 통째로 들어있어요."
+  },
+  "skel": "The <span class=\"s\">book</span> <span class=\"v\">was</span> very interesting",
+  "ko": "(내가 어제 산) 그 책은 아주 흥미로웠다.",
+  "why": "관계대명사절 안에는 <code>I bought</code>라는 또 하나의 주어+동사 세트가 들어 있습니다. 그 세트는 괄호 안 소속이에요.",
+  "verbForm": "be동사 과거 · 단수",
+  "verbWhy": "관계절 안 <code>bought</code>도 과거형이지만 그 주어는 <code>I</code>다. 주절의 시제를 든 건 <code>was</code>.",
+  "pattern": "2형식 · 주어 + 동사 + 보어",
+  "parts": [
+   [
+    "The book",
+    "주어",
+    "s"
+   ],
+   [
+    "was",
+    "동사",
+    "v"
+   ],
+   [
+    "very interesting",
+    "보어",
+    ""
+   ]
+  ],
+  "verbKo": "~이었다",
+  "skelKo": "그 책은 아주 흥미로웠다",
+  "fullKo": "내가 어제 산 그 책은 아주 흥미로웠다.",
+  "ipa": "ðə ˈbʊk ðət aɪ ˈbɔt ˈjɛstərdeɪ wəz ˈvɛri ˈɪntrəstɪŋ",
+  "verbIpa": "wəz"
+ },
+ {
+  "level": "relative",
+  "words": [
+   "The",
+   "woman",
+   "who",
+   "called",
+   "you",
+   "this",
+   "morning",
+   "is",
+   "waiting",
+   "outside."
+  ],
+  "subject": 1,
+  "verb": 7,
+  "spans": [
+   {
+    "s": 2,
+    "e": 6,
+    "t": "relative"
+   }
+  ],
+  "hints": {
+   "3": "<code>called</code>는 <code>who</code>절 안의 동사예요.",
+   "8": "<code>waiting</code>은 -ing라서 시제를 담지 못해요. <code>is waiting</code>에서 시제를 들고 있는 건 <code>is</code>입니다."
+  },
+  "skel": "The <span class=\"s\">woman</span> <span class=\"v\">is</span> waiting",
+  "ko": "(오늘 아침에 너에게 전화한) 그 여자가 밖에서 기다리고 있다.",
+  "why": "동사 후보가 <code>called</code>, <code>is</code>, <code>waiting</code> 셋이나 됩니다. <code>called</code>는 관계절 소속, <code>waiting</code>은 시제 없음. 남는 건 <code>is</code>뿐이에요.",
+  "verbForm": "현재진행 (be + -ing)",
+  "verbWhy": "<code>is waiting</code>은 두 단어가 한 덩어리. 시제와 수를 든 건 앞의 <code>is</code>이고, <code>waiting</code>은 현재분사라 혼자서는 동사가 못 된다.",
+  "pattern": "1형식 · 주어 + 동사",
+  "parts": [
+   [
+    "The woman",
+    "주어",
+    "s"
+   ],
+   [
+    "is waiting",
+    "동사",
+    "v"
+   ],
+   [
+    "outside",
+    "수식어",
+    "m"
+   ]
+  ],
+  "verbKo": "기다리고 있다",
+  "skelKo": "그 여자가 기다리고 있다",
+  "fullKo": "오늘 아침에 너에게 전화한 그 여자가 밖에서 기다리고 있다.",
+  "ipa": "ðə ˈwʊmən hu ˈkɔld ju ðɪs ˈmɔrnɪŋ ɪz ˈweɪtɪŋ ˌaʊtˈsaɪd",
+  "verbIpa": "ɪz ˈweɪtɪŋ"
+ },
+ {
+  "level": "relative",
+  "words": [
+   "The",
+   "restaurant",
+   "which",
+   "we",
+   "visited",
+   "last",
+   "week",
+   "has",
+   "closed."
+  ],
+  "subject": 1,
+  "verb": 7,
+  "spans": [
+   {
+    "s": 2,
+    "e": 6,
+    "t": "relative"
+   }
+  ],
+  "hints": {
+   "8": "<code>closed</code>는 과거분사입니다. <code>has closed</code>(현재완료)에서 시제를 담당하는 건 앞의 <code>has</code>예요."
+  },
+  "skel": "The <span class=\"s\">restaurant</span> <span class=\"v\">has</span> closed",
+  "ko": "(우리가 지난주에 갔던) 그 식당은 문을 닫았다.",
+  "why": "<code>has closed</code>처럼 두 단어가 한 덩어리일 때, 시제를 들고 있는 건 항상 앞쪽(have/has/had, be, will 등)입니다.",
+  "verbForm": "현재완료 (have + p.p.)",
+  "verbWhy": "<code>has closed</code>도 한 덩어리. <code>has</code>가 시제와 수를 들고, <code>closed</code>는 과거분사다. 과거형 <code>closed</code>와 생김새가 같아 헷갈리기 쉽다.",
+  "pattern": "1형식 · 주어 + 동사",
+  "parts": [
+   [
+    "The restaurant",
+    "주어",
+    "s"
+   ],
+   [
+    "has closed",
+    "동사",
+    "v"
+   ]
+  ],
+  "verbKo": "문을 닫았다",
+  "skelKo": "그 식당은 문을 닫았다",
+  "fullKo": "우리가 지난주에 갔던 그 식당은 문을 닫았다.",
+  "ipa": "ðə ˈrɛstərɑnt ˈwɪtʃ wi ˈvɪzɪtɪd ˈlæst ˈwik həz ˈkloʊzd",
+  "verbIpa": "həz ˈkloʊzd"
+ },
+ {
+  "level": "relative",
+  "words": [
+   "The",
+   "students",
+   "whose",
+   "parents",
+   "came",
+   "to",
+   "the",
+   "meeting",
+   "received",
+   "a",
+   "gift."
+  ],
+  "subject": 1,
+  "verb": 8,
+  "spans": [
+   {
+    "s": 2,
+    "e": 7,
+    "t": "relative"
+   }
+  ],
+  "hints": {
+   "3": "<code>parents</code>는 <code>whose</code>절 안의 주어예요. 주절의 주어가 아닙니다.",
+   "4": "<code>came</code>은 <code>whose</code>절 안의 동사입니다."
+  },
+  "skel": "The <span class=\"s\">students</span> <span class=\"v\">received</span> a gift",
+  "ko": "(부모님이 모임에 오신) 학생들이 선물을 받았다.",
+  "why": "<code>whose</code>도 관계대명사입니다. <code>whose parents came to the meeting</code> 전체가 <code>students</code>를 꾸며요.",
+  "verbForm": "과거시제",
+  "verbWhy": "관계절 안 <code>came</code>의 주어는 <code>parents</code>다. 주절 주어 <code>students</code>가 받는 동사는 <code>received</code>.",
+  "pattern": "3형식 · 주어 + 동사 + 목적어",
+  "parts": [
+   [
+    "The students",
+    "주어",
+    "s"
+   ],
+   [
+    "received",
+    "동사",
+    "v"
+   ],
+   [
+    "a gift",
+    "목적어",
+    ""
+   ]
+  ],
+  "verbKo": "받았다",
+  "skelKo": "학생들이 선물을 받았다",
+  "fullKo": "부모님이 모임에 오신 학생들이 선물을 받았다.",
+  "ipa": "ðə ˈstudn̩ts ˈhuz ˈpɛrənts ˈkeɪm tə ðə ˈmitɪŋ rɪˈsivd ə ˈɡɪft",
+  "verbIpa": "rɪˈsivd"
+ },
+ {
+  "level": "mixed",
+  "words": [
+   "The",
+   "report",
+   "written",
+   "by",
+   "the",
+   "team",
+   "that",
+   "joined",
+   "last",
+   "month",
+   "surprised",
+   "everyone."
+  ],
+  "subject": 1,
+  "verb": 10,
+  "spans": [
+   {
+    "s": 2,
+    "e": 5,
+    "t": "participle"
+   },
+   {
+    "s": 6,
+    "e": 9,
+    "t": "relative"
+   }
+  ],
+  "hints": {
+   "5": "<code>team</code>은 전치사 <code>by</code> 뒤에 있어요. 주어가 될 수 없습니다.",
+   "7": "<code>joined</code>는 <code>that</code>절 안의 동사예요."
+  },
+  "skel": "The <span class=\"s\">report</span> <span class=\"v\">surprised</span> everyone",
+  "ko": "(지난달 합류한 팀이 작성한) 그 보고서가 모두를 놀라게 했다.",
+  "why": "수식어가 두 겹입니다. 분사구 <code>written by the team</code>이 <code>report</code>를 꾸미고, 관계절 <code>that joined last month</code>가 그 안의 <code>team</code>을 다시 꾸며요. 둘 다 지우면 <code>The report surprised everyone</code>.",
+  "verbForm": "과거시제",
+  "verbWhy": "동사처럼 보이는 게 <code>written</code>, <code>joined</code>, <code>surprised</code> 셋. 앞의 둘은 각각 분사구와 관계절 소속이다.",
+  "pattern": "3형식 · 주어 + 동사 + 목적어",
+  "parts": [
+   [
+    "The report",
+    "주어",
+    "s"
+   ],
+   [
+    "surprised",
+    "동사",
+    "v"
+   ],
+   [
+    "everyone",
+    "목적어",
+    ""
+   ]
+  ],
+  "verbKo": "놀라게 했다",
+  "skelKo": "그 보고서가 모두를 놀라게 했다",
+  "fullKo": "지난달 합류한 팀이 작성한 그 보고서가 모두를 놀라게 했다.",
+  "ipa": "ðə rɪˈpɔrt ˈrɪtn̩ baɪ ðə ˈtim ðət ˈdʒɔɪnd ˈlæst ˈmʌnθ sərˈpraɪzd ˈɛvriwʌn",
+  "verbIpa": "sərˈpraɪzd"
+ },
+ {
+  "level": "mixed",
+  "words": [
+   "One",
+   "of",
+   "the",
+   "problems",
+   "that",
+   "we",
+   "discussed",
+   "in",
+   "the",
+   "meeting",
+   "still",
+   "remains",
+   "unsolved."
+  ],
+  "subject": 0,
+  "verb": 11,
+  "spans": [
+   {
+    "s": 1,
+    "e": 3,
+    "t": "prep"
+   },
+   {
+    "s": 4,
+    "e": 9,
+    "t": "relative"
+   }
+  ],
+  "hints": {
+   "3": "<code>problems</code>는 전치사 <code>of</code> 뒤에 있어요. 주어는 <code>One</code>입니다.",
+   "6": "<code>discussed</code>는 <code>that</code>절 안의 동사예요."
+  },
+  "skel": "<span class=\"s\">One</span> <span class=\"v\">remains</span> unsolved",
+  "ko": "(우리가 회의에서 논의한 문제들 중) 하나는 아직 해결되지 않은 채 남아 있다.",
+  "why": "주어 <code>One</code>과 동사 <code>remains</code> 사이에 수식어가 10단어나 끼어 있습니다. 그래도 수 일치는 <code>One</code> 기준이라 <code>remains</code>예요.",
+  "verbForm": "현재시제 · 3인칭 단수",
+  "verbWhy": "주어와 동사 사이에 10단어가 끼었지만 수 일치는 <code>One</code> 기준이다. <code>problems</code>에 끌리면 <code>remain</code>으로 틀린다.",
+  "pattern": "2형식 · 주어 + 동사 + 보어",
+  "parts": [
+   [
+    "One",
+    "주어",
+    "s"
+   ],
+   [
+    "remains",
+    "동사",
+    "v"
+   ],
+   [
+    "unsolved",
+    "보어",
+    ""
+   ]
+  ],
+  "verbKo": "남아 있다",
+  "skelKo": "하나는 해결되지 않은 채 남아 있다",
+  "fullKo": "우리가 회의에서 논의한 문제들 중 하나는 아직 해결되지 않은 채 남아 있다.",
+  "ipa": "ˈwʌn əv ðə ˈprɑbləmz ðət wi dɪˈskʌst ɪn ðə ˈmitɪŋ ˈstɪl rɪˈmeɪnz ʌnˈsɑlvd",
+  "verbIpa": "rɪˈmeɪnz"
+ },
+ {
+  "level": "mixed",
+  "words": [
+   "The",
+   "emails",
+   "which",
+   "arrived",
+   "while",
+   "I",
+   "was",
+   "away",
+   "need",
+   "an",
+   "answer",
+   "today."
+  ],
+  "subject": 1,
+  "verb": 8,
+  "spans": [
+   {
+    "s": 2,
+    "e": 7,
+    "t": "relative"
+   }
+  ],
+  "hints": {
+   "3": "<code>arrived</code>는 <code>which</code>절 안의 동사예요.",
+   "6": "<code>was</code>는 <code>while</code>이 이끄는 절 안의 동사입니다. 절 속의 절이죠."
+  },
+  "skel": "The <span class=\"s\">emails</span> <span class=\"v\">need</span> an answer",
+  "ko": "(내가 없는 동안 도착한) 이메일들은 오늘 답장이 필요하다.",
+  "why": "동사 후보가 <code>arrived</code>, <code>was</code>, <code>need</code> 셋입니다. 앞의 둘은 관계절 안에 중첩된 절 소속이에요. 주어 <code>emails</code>가 복수라서 <code>need</code>(s 없음)로 받았습니다.",
+  "verbForm": "현재시제 · 복수 주어",
+  "verbWhy": "주어 <code>emails</code>가 복수라 <code>-s</code>가 붙지 않는다. 단수였다면 <code>needs</code>.",
+  "pattern": "3형식 · 주어 + 동사 + 목적어",
+  "parts": [
+   [
+    "The emails",
+    "주어",
+    "s"
+   ],
+   [
+    "need",
+    "동사",
+    "v"
+   ],
+   [
+    "an answer",
+    "목적어",
+    ""
+   ]
+  ],
+  "verbKo": "필요하다",
+  "skelKo": "이메일들은 답장이 필요하다",
+  "fullKo": "내가 없는 동안 도착한 이메일들은 오늘 답장이 필요하다.",
+  "ipa": "ði ˈimeɪlz ˈwɪtʃ əˈraɪvd ˈwaɪl aɪ wəz əˈweɪ ˈnid ən ˈænsər təˈdeɪ",
+  "verbIpa": "nid"
+ }
+]
