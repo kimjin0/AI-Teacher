@@ -1,5 +1,6 @@
 // 회차 구성 (GUIDE 6장). 지도에서 조립 10문장을 끌어낸다.
 
+import { CHAPTERS } from './curriculum'
 import { recheckDue, sessionOrder, urgentSkills, type SkillReport } from './skills'
 import { wordCount } from './text'
 import { SKILL_IDS, type Attempt, type Sentence, type SkillId } from './types'
@@ -91,7 +92,18 @@ export function generationNeeds(input: Omit<PlanInput, 'seed'>): GenerationNeed[
     .filter((id) => id !== 'spelling' && id !== 'vocab')
   const share = urgent.length === 1 ? SLOTS.urgent : SLOTS.urgent / 2
   const needs: GenerationNeed[] = []
+  const unworn = fresh.filter((s) => (tries.get(s.id) ?? 0) < WORN_AFTER)
+  // 지금 장의 문장이 먼저다. 그 장에서 배우는 것이 든 문장이 회차에 있어야 통과 회차로 센다.
+  const own = CHAPTERS.find((c) => c.id === input.chapter)?.skills ?? []
+  const ofChapter = unworn.filter((s) => s.chapter === input.chapter)
+  if (own.length > 0 && ofChapter.length < SLOTS.chapter) {
+    // 그 장의 기술 가운데 문장이 가장 적은 것을 겨냥한다.
+    const count = (id: SkillId): number => ofChapter.filter((s) => s.skills.includes(id)).length
+    const target = [...own].sort((a, b) => count(a) - count(b))[0]!
+    needs.push({ target, count: ask(SLOTS.chapter - ofChapter.length), minWords: null })
+  }
   for (const id of urgent) {
+    if (needs.length >= 2 || needs.some((n) => n.target === id)) continue
     const have = fresh.filter((s) => s.skills.includes(id) && (tries.get(s.id) ?? 0) < WORN_AFTER).length
     if (have < share) needs.push({ target: id, count: ask(share - have), minWords: null })
   }

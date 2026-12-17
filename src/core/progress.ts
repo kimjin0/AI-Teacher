@@ -50,9 +50,33 @@ function passes(score: Score, need: number, outOf: number): boolean {
   return score.total >= outOf && score.ok / score.total >= need / outOf
 }
 
-export function sessionPasses(session: Session, attempts: Attempt[], chapter: Chapter): boolean {
+/** 점수가 통과 기준을 넘었는가 (그 장의 문장이 들어 있었는지는 보지 않는다) */
+export function scorePasses(session: Session, attempts: Attempt[], chapter: Chapter): boolean {
   const s = sessionScores(session, attempts)
   return passes(s.build, chapter.pass.build, chapter.pass.outOf) && passes(s.speak, chapter.pass.speak, chapter.pass.outOf)
+}
+
+/** 이 장부터는 그 장에서 배우는 것이 든 문장이 회차에 있어야 통과 회차로 센다 */
+export const CONTENT_FROM_CHAPTER = 5
+/** 통과 회차로 세려면 필요한 그 장의 문장 수 */
+export const CONTENT_MIN = 3
+
+/**
+ * 회차의 조립 문장 가운데 그 장의 기술이 걸린 문장 수. 따지지 않는 회차면 null.
+ * 1~4장은 모든 문장에 그 장의 문형이 들어 있어 따지지 않는다. 5장부터는 앞 장의 문장만으로도
+ * 점수를 넘길 수 있어서, 새로 배우는 것을 실제로 써 본 회차만 센다.
+ */
+export function chapterContent(session: Session, attempts: Attempt[], chapter: Chapter): number | null {
+  if (chapter.id < CONTENT_FROM_CHAPTER) return null
+  const builds = attempts.filter((a) => a.sessionId === session.id && a.mode === 'build')
+  if (builds.length === 0) return null // 시도 기록 없이 숫자만 있는 회차
+  const own = new Set<string>(chapter.skills)
+  return builds.filter((a) => a.skills.some((s) => own.has(s.id))).length
+}
+
+export function sessionPasses(session: Session, attempts: Attempt[], chapter: Chapter): boolean {
+  const content = chapterContent(session, attempts, chapter)
+  return scorePasses(session, attempts, chapter) && (content === null || content >= CONTENT_MIN)
 }
 
 /** 장의 기술 목록이 채워져 있어야 그 장을 공부할 수 있다. 5장 이후는 그 장에 들어갈 때 채운다. */
@@ -97,6 +121,9 @@ export function chapterProgress(
     if (!def) break
     count++
     if (waiting) continue
+    // 점수는 넘었지만 그 장의 문장이 모자란 회차는 세지도 않고 연속을 끊지도 않는다.
+    const content = chapterContent(s, attempts, def)
+    if (content !== null && content < CONTENT_MIN && scorePasses(s, attempts, def)) continue
     streak = sessionPasses(s, attempts, def) ? streak + 1 : 0
     if (streak < def.pass.consecutiveSessions) continue
     if (chapter >= last) {

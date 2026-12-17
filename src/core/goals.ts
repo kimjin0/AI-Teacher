@@ -2,7 +2,9 @@
 
 import { chapterOf, skillInfo } from './curriculum'
 import { mainSkillOf } from './grade-rule'
-import { grammarOk, LENGTH_UP_AT, sessionPasses, sessionScores, type ChapterProgress } from './progress'
+import {
+  chapterContent, CONTENT_MIN, grammarOk, LENGTH_UP_AT, scorePasses, sessionScores, type ChapterProgress
+} from './progress'
 import { STATE_LABEL, urgentSkills, type SkillReport } from './skills'
 import { sameAnswer } from './text'
 import type { Attempt, Sentence, Session, SkillId } from './types'
@@ -81,6 +83,20 @@ export function gateLine(p: ChapterProgress): string {
   return `${p.chapter}장 통과: ${bar} 이상을 ${p.needed}회차 연속으로`
 }
 
+/**
+ * 가장 최근 회차가 점수는 넘었는데 그 장의 문장이 모자라 통과 회차로 세지 않았으면 그 까닭 한 줄. 아니면 빈 글.
+ */
+export function contentLine(sessions: Session[], attempts: Attempt[], p: ChapterProgress): string {
+  if (p.finished || p.waiting) return ''
+  let last: Session | undefined
+  for (const s of sessions) if (s.chapter === p.chapter && (!last || s.endedAt > last.endedAt)) last = s
+  if (!last) return ''
+  const def = chapterOf(p.chapter)
+  const n = chapterContent(last, attempts, def)
+  if (n === null || n >= CONTENT_MIN || !scorePasses(last, attempts, def)) return ''
+  return `지난 회차는 점수는 넘었지만 ${p.chapter}장의 문장이 ${n}개뿐이라 통과 회차로 세지 않았다. ${CONTENT_MIN}개부터 센다.`
+}
+
 /** 문장 길이 관문 한 줄 */
 export function lengthLine(limit: number): string {
   return `조립 ${LENGTH_UP_AT}/10을 넘으면 ${limit + 1}단어로 올라간다`
@@ -115,7 +131,7 @@ const byEnd = (a: Session, b: Session): number => (a.endedAt < b.endedAt ? -1 : 
 export function passStreak(sessions: Session[], attempts: Attempt[]): number {
   let n = 0
   for (const s of [...sessions].sort(byEnd).reverse()) {
-    if (!sessionPasses(s, attempts, chapterOf(s.chapter))) break
+    if (!scorePasses(s, attempts, chapterOf(s.chapter))) break
     n++
   }
   return n

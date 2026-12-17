@@ -5,9 +5,10 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { canContrast, makeContrast, skillNeedingContrast, type ContrastItem } from '../../../core/contrast'
 import { chapterOf, skillInfo } from '../../../core/curriculum'
+import { CONTENT_FROM_CHAPTER } from '../../../core/progress'
 import { DRILLS } from '../../../core/seed'
 import { drillDue, drillScore, pickDrills } from '../../../core/drill'
-import { beforeAfter, gateLine, nextUpLine, predictionLine, predictionTrend, selfCauseScore, todayFocus } from '../../../core/goals'
+import { beforeAfter, contentLine, gateLine, nextUpLine, predictionLine, predictionTrend, selfCauseScore, todayFocus } from '../../../core/goals'
 import { generationNeeds, planSession, type PlanItem } from '../../../core/plan'
 import { grammarOk } from '../../../core/progress'
 import { judgeSkills, needsWork, STATE_LABEL } from '../../../core/skills'
@@ -16,7 +17,7 @@ import BuildCard from '../components/BuildCard.vue'
 import ContrastCard from '../components/ContrastCard.vue'
 import DrillCard from '../components/DrillCard.vue'
 import SpeakCard from '../components/SpeakCard.vue'
-import { aiAvailable, aiContrast, aiGenerate, aiReview } from '../ai'
+import { ai, aiAvailable, aiContrast, aiGenerate, aiReview } from '../ai'
 import { fromInput, isComposing } from '../keys'
 import { stopSpeaking } from '../speech'
 import { allSessions, data, deviceName, limit, progress, regradePending, reports, saveSentence, saveSession } from '../state'
@@ -36,6 +37,12 @@ const drills = drillDue(allSessions.value) ? pickDrills(DRILLS, data.attempts) :
 const drillIndex = ref(0)
 
 const items = ref<PlanItem[]>([])
+/** 5장부터: 이번 회차에 그 장에서 배우는 것이 든 문장 수. 3개가 안 되면 통과 회차로 세지 않는다. */
+const ownCount = computed(() => {
+  const own = chapterOf(chapter).skills
+  if (chapter < CONTENT_FROM_CHAPTER) return null
+  return items.value.filter((i) => i.sentence.skills.some((id) => own.includes(id))).length
+})
 const slots = computed(() => ({
   urgent: items.value.filter((i) => i.slot === 'urgent').length,
   chapter: items.value.filter((i) => i.slot === 'chapter').length,
@@ -99,6 +106,7 @@ const drill = computed(() => drillScore(mine.value))
 /** 이번 회차에 고친 문장: 예전에 틀렸고 오늘 맞힌 것 */
 const fixed = computed(() => beforeAfter(data.attempts, data.sentences).filter((p) => p.sessionId === sessionId).slice(0, 3))
 const trend = computed(() => predictionTrend(allSessions.value, data.attempts))
+const shortOfContent = computed(() => contentLine(allSessions.value, data.attempts, progress.value))
 const causes = computed(() => selfCauseScore(mine.value))
 const predictedNumber = computed(() => {
   const n = Number(predicted.value)
@@ -307,7 +315,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <ul class="mix">
           <li v-if="drills.length">분해 {{ drills.length }}문항 먼저</li>
           <li v-if="slots.urgent">급한 기술 {{ slots.urgent }}문장</li>
-          <li v-if="slots.chapter">{{ chapter }}장 {{ slots.chapter }}문장</li>
+          <li v-if="slots.chapter">{{ chapter }}장까지의 문장 {{ slots.chapter }}개<template v-if="ownCount !== null"> (그중 {{ chapter }}장에서 배우는 것 {{ ownCount }}개)</template></li>
           <li v-if="slots.recheck && recheckSkill">"안다" 확인 {{ slots.recheck }}문장 ({{ skillInfo(recheckSkill).label }})</li>
           <li>{{ wordLimitAtStart }}단어까지</li>
           <li v-if="made">새 문장 {{ made }}개를 만들었다</li>
@@ -430,6 +438,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <div class="card">
         <p class="label">다음 관문</p>
         <p>{{ gateLine(progress) }}</p>
+        <p v-if="shortOfContent" class="muted">{{ shortOfContent }}<template v-if="!ai.hasKey"> 새 장의 문장은 AI가 만든다. 설정에서 API 키를 넣으면 만들어진다.</template></p>
         <p v-if="limit.lastChange > 0">문장 길이가 {{ limit.limit }}단어로 올라갔다.</p>
         <p v-else-if="limit.lastChange < 0">문장 길이를 {{ limit.limit }}단어로 줄였다. 짧은 문장으로 다시 다진다.</p>
         <p v-else>문장 길이는 {{ limit.limit }}단어 그대로다.</p>

@@ -15,7 +15,9 @@
       "possessive",
       "prep-place",
       "verb-s",
-      "tense-choice"
+      "tense-choice",
+      "participle-ed",
+      "agree-over-phrase"
     ],
     "origin": "seed",
     "note": "걸린 곳 — remain이라고 써서 3인칭 단수 -s를 빠뜨렸다.",
@@ -39,7 +41,9 @@
       "possessive",
       "prep-place",
       "plural-noun",
-      "tense-choice"
+      "tense-choice",
+      "prep-phrase-order",
+      "agree-over-phrase"
     ],
     "origin": "seed",
     "note": "걸린 곳 — the bag이라고 써서 소유격 my를 빠뜨렸고, front door 사이에 of를 넣었다.",
@@ -63,7 +67,9 @@
       "possessive",
       "prep-place",
       "plural-noun",
-      "tense-choice"
+      "tense-choice",
+      "participle-ed",
+      "agree-over-phrase"
     ],
     "origin": "seed",
     "note": "걸린 곳 — be동사 are를 세 번 빠뜨렸다. 한국어 \"있다\"가 \"~에\"에 묻힌다. 사다리 1단계(The books are)를 먼저 써 놓으면 사라지지 않는다.",

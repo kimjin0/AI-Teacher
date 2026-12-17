@@ -46,8 +46,8 @@
       "title": "전치사구",
       "goal": "장소 → 시간 순서로 붙인다",
       "builds": "at the library yesterday",
-      "skills": [],
-      "allowed": "1~4장의 문형 + 전치사구",
+      "skills": ["prep-time", "prep-phrase-order", "agree-over-phrase"],
+      "allowed": "1~4장의 문형 + 전치사구(장소·때, 명사를 뒤에서 꾸미는 전치사구). to부정사·동명사·분사구·관계절은 쓰지 않는다",
       "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
     },
     {
@@ -56,8 +56,8 @@
       "title": "to부정사 · 동명사",
       "goal": "동사를 명사 자리에 쓴다",
       "builds": "I want to go / I like reading",
-      "skills": [],
-      "allowed": "1~5장의 문형 + to부정사·동명사",
+      "skills": ["to-inf", "gerund"],
+      "allowed": "1~5장의 문형 + to부정사(want to go)·동명사(enjoy reading). 분사구·관계절은 쓰지 않는다",
       "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
     },
     {
@@ -66,8 +66,8 @@
       "title": "분사",
       "goal": "명사를 뒤에서 꾸민다",
       "builds": "the man sitting there",
-      "skills": [],
-      "allowed": "1~6장의 문형 + 분사구",
+      "skills": ["participle-ing", "participle-ed"],
+      "allowed": "1~6장의 문형 + 명사를 뒤에서 꾸미는 분사구(the man sitting there, the letter written by her). 관계절은 쓰지 않는다",
       "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
     },
     {
@@ -76,8 +76,8 @@
       "title": "관계대명사",
       "goal": "who · which · that으로 꾸민다",
       "builds": "the man who lives next door",
-      "skills": [],
-      "allowed": "1~7장의 문형 + 관계대명사절",
+      "skills": ["rel-who-that", "rel-verb-agree"],
+      "allowed": "1~7장의 문형 + 관계대명사절(who · that · which)",
       "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
     },
     {
@@ -138,6 +138,15 @@
     { "id": "past-regular", "label": "과거 -ed", "chapter": 4, "why": "지난 일은 동사에 -ed를 붙인다.", "example": "I cleaned my room yesterday." },
     { "id": "past-irregular", "label": "불규칙 과거", "chapter": 4, "why": "몇몇 동사는 -ed를 붙이지 않고 모양이 바뀐다. go → went, eat → ate, drive → drove.", "example": "He drove to work yesterday." },
     { "id": "will-base", "label": "will 뒤는 동사 그대로", "chapter": 4, "why": "will 뒤에는 동사를 아무것도 붙이지 않은 모양으로 쓴다. -s도 -ed도 없다.", "example": "She will read the book tomorrow." },
+    { "id": "prep-time", "label": "때 앞에 at · on · in 고르기", "chapter": 5, "why": "시각은 at, 요일과 날짜는 on, 달·해·계절과 아침·오후·저녁은 in이다.", "example": "I get up at seven." },
+    { "id": "prep-phrase-order", "label": "전치사구를 꾸밀 말 바로 뒤에", "chapter": 5, "why": "한국어는 \"탁자 위의 책\"처럼 앞에서 꾸미지만, 영어는 꾸밀 말을 먼저 쓰고 전치사구를 바로 뒤에 붙인다.", "example": "The book on the table is mine." },
+    { "id": "agree-over-phrase", "label": "전치사구를 건너 주어에 동사 맞추기", "chapter": 5, "why": "동사는 바로 앞 낱말이 아니라 주어를 따라간다. 주어와 동사 사이의 전치사구는 건너뛰고 본다.", "example": "One of my friends works here." },
+    { "id": "to-inf", "label": "want · decide · plan 뒤에 to + 원형", "chapter": 6, "why": "want, decide, plan, hope, need 뒤에 동사를 또 쓰려면 to를 넣고 원형을 쓴다. to 뒤에는 -s도 과거형도 붙지 않는다.", "example": "I want to go home." },
+    { "id": "gerund", "label": "enjoy · finish · 전치사 뒤에 -ing", "chapter": 6, "why": "enjoy, finish 뒤와 전치사 뒤에는 동사를 -ing로 바꿔 쓴다. to를 쓰지 않는다.", "example": "She enjoys reading books." },
+    { "id": "participle-ing", "label": "하고 있는 것은 -ing로 꾸미기", "chapter": 7, "why": "명사가 스스로 하고 있는 일로 꾸밀 때는 명사 바로 뒤에 -ing를 쓴다. 이 -ing는 진짜 동사가 아니라서 문장의 동사는 따로 있어야 한다.", "example": "The man sitting there is my uncle." },
+    { "id": "participle-ed", "label": "당한 것은 과거분사로 꾸미기", "chapter": 7, "why": "명사가 당한 일로 꾸밀 때는 명사 바로 뒤에 과거분사를 쓴다. 이 낱말은 진짜 동사가 아니라서 문장의 동사는 따로 있어야 한다.", "example": "The letter written by her is long." },
+    { "id": "rel-who-that", "label": "사람은 who, 사물은 that · which", "chapter": 8, "why": "명사를 문장으로 꾸밀 때 사람 뒤에는 who, 사물 뒤에는 that이나 which를 쓴다. 꾸미는 절은 명사 바로 뒤에 온다.", "example": "The woman who lives here is a doctor." },
+    { "id": "rel-verb-agree", "label": "관계절 안의 동사를 꾸밈받는 말에 맞추기", "chapter": 8, "why": "who나 that 뒤의 동사는 앞에서 꾸밈받는 명사를 따라간다. 그 명사가 하나면 -s를 붙이고 여럿이면 붙이지 않는다.", "example": "The people who live here are kind." },
     { "id": "word-order", "label": "어순", "chapter": 1, "why": "영어는 주어 → 동사 → 목적어/보어 → 장소 → 때 순서로 놓는다.", "example": "I met my friend at the library yesterday." },
     { "id": "spelling", "label": "철자", "chapter": 1, "why": "문법은 맞고 철자만 다르다.", "example": "" },
     { "id": "vocab", "label": "낱말", "chapter": 1, "why": "문장 틀은 맞고 낱말이 다르다.", "example": "" }

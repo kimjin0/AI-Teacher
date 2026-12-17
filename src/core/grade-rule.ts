@@ -3,8 +3,8 @@
 // 어림이므로 틀린 답에는 pendingRegrade를 켜 둔다. AI가 붙으면 다시 채점한다.
 
 import {
-  ARTICLES, BE_PAST, BE_PRESENT, POSSESSIVES, PREPS, PLACE_PREPS, SUBJECT_PRONOUNS,
-  isBe, looksPast, shareLemma, verbInfo
+  ARTICLES, BE_PAST, BE_PRESENT, PARTICIPLES, POSSESSIVES, PREPS, PLACE_PREPS, RELATIVES, SUBJECT_PRONOUNS,
+  isBe, isTimeWord, looksPast, shareLemma, verbInfo
 } from './morph'
 import { looksLikeTypo, tokenize, tokensWithSource, words } from './text'
 import type { SkillId, SkillResult, Verdict } from './types'
@@ -41,9 +41,10 @@ export interface RuleGrade {
 
 /** 여러 개가 틀렸을 때 무엇을 설명할지 고르는 순서. 앞쪽이 더 중요하다. */
 const PRIORITY: SkillId[] = [
-  'skeleton', 'am-vs-like', 'tense-choice', 'will-base', 'be-form', 'verb-s', 'past-irregular',
-  'past-regular', 'object-order', 'word-order', 'complement-adj', 'article-the', 'article-a',
-  'article-none', 'possessive', 'prep-place', 'plural-noun', 'vocab', 'spelling'
+  'skeleton', 'am-vs-like', 'rel-who-that', 'participle-ing', 'participle-ed', 'to-inf', 'gerund',
+  'tense-choice', 'will-base', 'agree-over-phrase', 'rel-verb-agree', 'be-form', 'verb-s', 'past-irregular',
+  'past-regular', 'object-order', 'prep-phrase-order', 'word-order', 'complement-adj', 'article-the', 'article-a',
+  'article-none', 'possessive', 'prep-time', 'prep-place', 'plural-noun', 'vocab', 'spelling'
 ]
 
 /** 틀린 기술들 가운데 설명할 하나. 다 맞았으면 null. */
@@ -161,6 +162,22 @@ export function gradeByRule(sentence: RuleGradeInput, answer: string): RuleGrade
   const mainIdx = verbIdx.length ? verbIdx[verbIdx.length - 1]! : -1
   const extraWill = info.tense !== 'will' && A.includes('will')
 
+  // 5장 이후의 기술은 문장에 달려 있을 때만 짚는다. 겉모양으로 보는 어림이다.
+  const has = (id: SkillId): boolean => sentence.skills.includes(id)
+  const prepAt = (next: string | undefined, after: string | undefined): SkillId =>
+    has('prep-time') && (isTimeWord(next) || isTimeWord(after)) ? 'prep-time' : 'prep-place'
+  /** 진짜 동사가 아닌 자리에서 같은 동사의 다른 모양을 썼다 */
+  const verbShape = (e: string, a: string, at: number): SkillId | null => {
+    const prev = E[at - 1]
+    const number = e === `${a}s` || a === `${e}s` || e === `${a}es` || a === `${e}es`
+    if (has('rel-verb-agree') && prev !== undefined && RELATIVES.has(prev) && (number || (isBe(e) && isBe(a)))) return 'rel-verb-agree'
+    if (isBe(e) || !shareLemma(e, a)) return null
+    if (prev === 'to' && has('to-inf')) return 'to-inf'
+    if (e.endsWith('ing')) return has('gerund') ? 'gerund' : has('participle-ing') ? 'participle-ing' : null
+    if (has('participle-ed') && (e.endsWith('ed') || PARTICIPLES.has(e))) return 'participle-ed'
+    return null
+  }
+
   const ops = align(E, A)
   const fixes: Fix[] = []
   const add = (skill: SkillId, evidence: string): void => {
@@ -171,7 +188,7 @@ export function gradeByRule(sentence: RuleGradeInput, answer: string): RuleGrade
     if (op.type === 'eq') continue
 
     if (op.type === 'move') {
-      add('word-order', `${E[op.e]} 자리`)
+      add(has('prep-phrase-order') && PREPS.has(E[op.e]!) ? 'prep-phrase-order' : 'word-order', `${E[op.e]} 자리`)
       continue
     }
 
@@ -183,20 +200,23 @@ export function gradeByRule(sentence: RuleGradeInput, answer: string): RuleGrade
         if (e === 'will') add('tense-choice', ev)
         else if (isBe(e) && isBe(a)) {
           const sameTime = (BE_PRESENT.has(e) && BE_PRESENT.has(a)) || (BE_PAST.has(e) && BE_PAST.has(a))
-          add(sameTime ? 'be-form' : 'tense-choice', ev)
+          add(!sameTime ? 'tense-choice' : has('agree-over-phrase') ? 'agree-over-phrase' : 'be-form', ev)
         } else if (isBe(e) !== isBe(a)) add('am-vs-like', ev)
         else if (shareLemma(e, a)) {
           if (extraWill) continue // will을 잘못 넣은 것으로 이미 센다
           if (info.tense === 'will') add('will-base', ev)
-          else if (info.tense === 'present') add(looksPast(a) ? 'tense-choice' : 'verb-s', ev)
+          else if (info.tense === 'present') add(looksPast(a) ? 'tense-choice' : has('agree-over-phrase') ? 'agree-over-phrase' : 'verb-s', ev)
           else if (info.irregular) add(a.endsWith('ed') ? 'past-irregular' : 'tense-choice', ev)
           else add(a.endsWith('d') ? 'past-regular' : 'tense-choice', ev)
         } else add(looksLikeTypo(e, a) ? 'spelling' : 'vocab', ev)
         continue
       }
-      if (ARTICLES.has(e)) add(e === 'the' ? 'article-the' : 'article-a', ev)
+      const shape = verbShape(e, a, op.e)
+      if (shape) add(shape, ev)
+      else if (has('rel-who-that') && RELATIVES.has(e) && RELATIVES.has(a)) add('rel-who-that', ev)
+      else if (ARTICLES.has(e)) add(e === 'the' ? 'article-the' : 'article-a', ev)
       else if (POSSESSIVES.has(e) && (ARTICLES.has(a) || SUBJECT_PRONOUNS.has(a) || POSSESSIVES.has(a))) add('possessive', ev)
-      else if (PREPS.has(e) && PREPS.has(a)) add('prep-place', ev)
+      else if (PREPS.has(e) && PREPS.has(a)) add(prepAt(E[op.e + 1], E[op.e + 2]), ev)
       else if (shareLemma(e, a) && (e === `${a}s` || a === `${e}s` || e === `${a}es` || a === `${e}es`)) add('plural-noun', ev)
       else if (a === `${e}ly`) add('complement-adj', ev)
       else add(looksLikeTypo(e, a) ? 'spelling' : 'vocab', ev)
@@ -211,7 +231,9 @@ export function gradeByRule(sentence: RuleGradeInput, answer: string): RuleGrade
         else add('skeleton', ev)
       } else if (ARTICLES.has(e)) add(e === 'the' ? 'article-the' : 'article-a', ev)
       else if (POSSESSIVES.has(e)) add('possessive', ev)
-      else if (PREPS.has(e)) add('prep-place', ev)
+      else if (has('rel-who-that') && RELATIVES.has(e)) add('rel-who-that', ev)
+      else if (e === 'to' && has('to-inf') && !ARTICLES.has(E[op.e + 1] ?? '') && !POSSESSIVES.has(E[op.e + 1] ?? '')) add('to-inf', ev)
+      else if (PREPS.has(e)) add(prepAt(E[op.e + 1], E[op.e + 2]), ev)
       else add('vocab', ev)
       continue
     }
@@ -225,9 +247,13 @@ export function gradeByRule(sentence: RuleGradeInput, answer: string): RuleGrade
     else if (ARTICLES.has(a)) {
       const withPossessive = (next && POSSESSIVES.has(next)) || (prev && POSSESSIVES.has(prev))
       add(withPossessive ? 'possessive' : 'article-none', ev)
+    } else if (a === 'to' && has('gerund') && (next ?? '').length > 0 && E.includes(`${next}ing`)) {
+      add('gerund', ev)
+    } else if (has('rel-who-that') && RELATIVES.has(a)) {
+      add('rel-who-that', ev)
     } else if (PREPS.has(a)) {
       const afterVerb = prev !== undefined && mainIdx >= 0 && shareLemma(prev, E[mainIdx]!)
-      add(afterVerb && !PLACE_PREPS.has(E[mainIdx + 1] ?? '') ? 'object-order' : 'prep-place', ev)
+      add(afterVerb && !PLACE_PREPS.has(E[mainIdx + 1] ?? '') ? 'object-order' : prepAt(next, A[op.a + 2]), ev)
     } else add('vocab', ev)
   }
 

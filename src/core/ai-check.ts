@@ -5,6 +5,7 @@ import type { ContrastItem } from './contrast'
 import { CONTRAST_NONE } from './contrast'
 import { skillInfo } from './curriculum'
 import { gradeByRule, IMPLICIT_SKILLS, mainSkillOf, type Fix, type Mark, type RuleGrade, type RuleGradeInput } from './grade-rule'
+import { isTimeWord, PREPS } from './morph'
 import { sameAnswer, tokenize, wordCount, words } from './text'
 import { isSkillId, SCHEMA, type Sentence, type SkillId, type SkillResult, type Verdict } from './types'
 
@@ -122,19 +123,56 @@ export interface Rejected {
   reason: string
 }
 
-const BANNED_BEFORE_5: [RegExp, string][] = [
-  [/\b(am|is|are|was|were)\s+(\w+\s+)?\w+ing\b/i, '진행형'],
-  [/\b(have|has|had)\s+(\w+\s+)?\w+(ed|en)\b/i, '완료형'],
-  [/\b(who|whom|whose|which)\b/i, '관계절'],
-  [/\b(can|could|should|must|may|might|would|shall)\b/i, '조동사'],
-  [/\bnot\b|n't\b|\?/i, '부정문·의문문'],
-  [/\bto\s+(be|go|eat|read|see|play|study|buy|make|do|have|meet|watch|cook|clean|drink|write|drive|sleep|work|visit|learn|get)\b/i, 'to부정사']
+const DET = '(?:the|a|an|my|your|his|her|our|their|this|that|these|those)'
+/** -ing로 끝나지만 동사의 -ing가 아닌 낱말 */
+const NOT_ING = '(?!morning|evening|building|thing|nothing|something|anything|everything|spring|meeting|wedding|painting|ceiling|king|ring|string|wing|sibling)'
+const PARTICIPLE = 'written|taken|given|broken|seen|done|known|eaten|spoken|stolen|chosen|drawn|driven|forgotten|hidden|worn|grown|thrown'
+
+/** [이 장부터 쓸 수 있다, 모양, 이름]. 그 장에 이르기 전에는 만든 문장에 있으면 버린다. */
+const BANNED: [number, RegExp, string][] = [
+  [9, /\b(am|is|are|was|were)\s+(\w+\s+)?\w+ing\b/i, '진행형'],
+  [9, /\b(have|has|had)\s+(\w+\s+)?\w+(ed|en)\b/i, '완료형'],
+  [8, /\b(who|whom|whose|which)\b/i, '관계절'],
+  [8, /\bthat\s+(is|are|was|were|i|you|he|she|we|they|\w+ed|\w+[^s\W]s)\b/i, '관계절'],
+  [10, /\b(can|could|should|must|may|might|would|shall)\b/i, '조동사'],
+  [9, /\bnot\b|n't\b|\?/i, '부정문·의문문'],
+  [6, /\bto\s+(be|go|eat|read|see|play|study|buy|make|do|have|meet|watch|cook|clean|drink|write|drive|sleep|work|visit|learn|get)\b/i, 'to부정사'],
+  [6, new RegExp(`\\b(enjoys?|enjoyed|finish(es|ed)?|likes?|liked|loves?|loved|keeps?|kept|stop(s|ped)?)\\s+${NOT_ING}\\w+ing\\b`, 'i'), '동명사'],
+  [6, new RegExp(`\\b(about|after|before|without|for|of)\\s+${NOT_ING}\\w+ing\\b`, 'i'), '동명사'],
+  [7, new RegExp(`\\b${DET}\\s+\\w+\\s+${NOT_ING}\\w+ing\\b`, 'i'), '분사구'],
+  [7, new RegExp(`\\b\\w+\\s+(${PARTICIPLE}|\\w+ed)\\s+by\\b`, 'i'), '분사구'],
+  [7, new RegExp(`\\b\\w+\\s+(${PARTICIPLE})\\s+(in|on|at|from|with|for)\\b`, 'i'), '분사구']
 ]
+
+/** 5장 이후의 기술은 문장에 그 모양이 있어야 달 수 있다. AI가 단 기술을 그대로 믿지 않는다. */
+function hasShape(id: SkillId, en: string, verb: string): boolean {
+  const T = tokenize(en)
+  const verbAt = T.indexOf(tokenize(verb)[0] ?? '')
+  switch (id) {
+    case 'prep-time':
+      return T.some((t, i) => (t === 'at' || t === 'on' || t === 'in') && (isTimeWord(T[i + 1]) || isTimeWord(T[i + 2])))
+    case 'prep-phrase-order':
+    case 'agree-over-phrase':
+      // 주어와 동사 사이에 전치사구가 있다
+      return verbAt > 1 && T.slice(1, verbAt).some((t) => PREPS.has(t))
+    case 'to-inf':
+      return /\bto\s+[a-z]+\b/i.test(en)
+    case 'gerund':
+    case 'participle-ing':
+      return new RegExp(`\\b${NOT_ING}[a-z]+ing\\b`, 'i').test(en)
+    case 'participle-ed':
+      return new RegExp(`\\b(${PARTICIPLE}|[a-z]+ed)\\b`, 'i').test(en)
+    case 'rel-who-that':
+    case 'rel-verb-agree':
+      return /\b(who|that|which)\b/i.test(en)
+    default:
+      return true
+  }
+}
 
 /** 장의 범위를 넘는 모양이면 그 이름을, 아니면 null. 겉모양으로 보는 어림이다. */
 export function outOfScope(en: string, chapter: number): string | null {
-  if (chapter >= 5) return null
-  for (const [pattern, name] of BANNED_BEFORE_5) if (pattern.test(en)) return name
+  for (const [from, pattern, name] of BANNED) if (chapter < from && pattern.test(en)) return name
   if (chapter < 4 && /\bwill\b/i.test(en)) return 'will'
   return null
 }
@@ -168,7 +206,7 @@ export function acceptGenerated(candidates: Candidate[], input: AcceptInput): { 
       ...new Set<SkillId>([
         'skeleton',
         'word-order',
-        ...c.skills.filter(isSkillId).filter((id) => !implicit(id) && skillInfo(id).chapter <= input.chapter)
+        ...c.skills.filter(isSkillId).filter((id) => !implicit(id) && skillInfo(id).chapter <= input.chapter && hasShape(id, en, verb))
       ])
     ]
     if (input.target && !skills.includes(input.target)) { no('겨냥한 기술이 없다'); continue }

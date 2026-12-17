@@ -8,6 +8,26 @@ export const PREPS = new Set([
   'in', 'on', 'at', 'to', 'for', 'from', 'with', 'by', 'of', 'about', 'into', 'under', 'over',
   'behind', 'near', 'beside', 'between', 'after', 'before'
 ])
+/** 때를 말하는 낱말. 앞의 at·on·in이 때 전치사인지 가릴 때 쓴다. */
+export const TIME_WORDS = new Set([
+  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'january', 'february', 'march',
+  'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'morning',
+  'afternoon', 'evening', 'night', 'noon', 'midnight', 'weekend', 'weekends', 'spring', 'summer', 'fall',
+  'autumn', 'winter', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven',
+  'twelve', 'birthday', 'christmas'
+])
+export function isTimeWord(w: string | undefined): boolean {
+  return w !== undefined && (TIME_WORDS.has(w) || /^\d/.test(w))
+}
+export const RELATIVES = new Set(['who', 'whom', 'which', 'that'])
+/** 과거형과 모양이 다른 과거분사와 그 원형 */
+export const PARTICIPLE_BASE: Record<string, string> = {
+  written: 'write', taken: 'take', given: 'give', broken: 'break', seen: 'see', done: 'do', known: 'know',
+  eaten: 'eat', spoken: 'speak', stolen: 'steal', chosen: 'choose', drawn: 'draw', driven: 'drive',
+  forgotten: 'forget', hidden: 'hide', worn: 'wear', grown: 'grow', thrown: 'throw', sung: 'sing'
+}
+export const PARTICIPLES = new Set(Object.keys(PARTICIPLE_BASE))
+
 export const BE_PRESENT = new Set(['am', 'is', 'are'])
 export const BE_PAST = new Set(['was', 'were'])
 export const LINKING_VERBS = new Set(['look', 'feel', 'sound', 'taste', 'smell', 'seem', 'become', 'stay'])
@@ -77,6 +97,16 @@ export function lemmas(word: string): Set<string> {
     if (stem.length > 2 && last === stem[stem.length - 2] && last && !VOWELS.includes(last)) {
       out.add(stem.slice(0, -1))
     }
+  }
+  const participle = PARTICIPLE_BASE[word]
+  if (participle) out.add(participle)
+  // -ing: reading → read, making → make, sitting → sit
+  if (word.endsWith('ing') && word.length > 5) {
+    const stem = word.slice(0, -3)
+    out.add(stem)
+    out.add(`${stem}e`)
+    const last = stem[stem.length - 1]
+    if (stem.length > 2 && last === stem[stem.length - 2] && last && !VOWELS.includes(last)) out.add(stem.slice(0, -1))
   }
   return out
 }

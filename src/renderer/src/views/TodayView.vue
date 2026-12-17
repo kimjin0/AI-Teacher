@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { CHAPTERS, chapterOf } from '../../../core/curriculum'
+import { ai } from '../ai'
 import { drillDue } from '../../../core/drill'
 import {
-  beforeAfter, gateLine, lengthLine, nextUpLine, ownedSentences, passStreak, predictionLine, predictionTrend, sessionCount, todayFocus
+  beforeAfter, contentLine, gateLine, lengthLine, nextUpLine, ownedSentences, passStreak, predictionLine, predictionTrend, sessionCount, todayFocus
 } from '../../../core/goals'
 import { PAST_CHAPTERS } from '../../../core/seed'
 import { fromInput, isComposing } from '../keys'
@@ -18,6 +19,7 @@ const streak = computed(() => passStreak(allSessions.value, data.attempts))
 const trend = computed(() => predictionTrend(allSessions.value, data.attempts))
 const thenNow = computed(() => beforeAfter(data.attempts, data.sentences).slice(0, 3))
 const withDrill = computed(() => drillDue(allSessions.value))
+const shortOfContent = computed(() => contentLine(allSessions.value, data.attempts, progress.value))
 
 const path = computed(() => {
   const took = new Map<number, number>()
@@ -68,6 +70,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <div class="card">
         <p class="label">다음 관문</p>
         <p>{{ gateLine(progress) }}</p>
+        <p v-if="shortOfContent" class="muted">{{ shortOfContent }}<template v-if="!ai.hasKey"> 새 장의 문장은 AI가 만든다. 설정에서 API 키를 넣으면 만들어진다.</template></p>
         <p v-if="!limit.atLongest">{{ lengthLine(limit.limit) }}</p>
         <p v-else>문장 길이는 지금 있는 가장 긴 문장({{ limit.limit }}단어)까지 올라왔다.</p>
       </div>

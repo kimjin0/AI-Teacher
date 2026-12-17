@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  ARTICLES, LINKING_VERBS, PLACE_PREPS, POSSESSIVES, PREPS, lemmas, verbInfo
+  ARTICLES, LINKING_VERBS, PARTICIPLES, PLACE_PREPS, POSSESSIVES, PREPS, lemmas, verbInfo
 } from '../src/core/morph'
 import { tokenize } from '../src/core/text'
 import { SCHEMA, zSentence, type Sentence, type SkillId } from '../src/core/types'
@@ -105,6 +105,17 @@ function tag(r: Raw, chapter: number): SkillId[] {
     if (info.tense === 'will') skills.add('will-base')
     if (info.tense === 'past') skills.add(info.irregular ? 'past-irregular' : 'past-regular')
   }
+
+  // 5장 이후: 주어와 동사 사이에 낀 꾸미는 말
+  const between = verbAt > subject.length ? T.slice(subject.length, verbAt) : []
+  const head = between[0] ?? ''
+  if (chapter >= 5 && PREPS.has(head)) {
+    skills.add('prep-phrase-order')
+    skills.add('agree-over-phrase')
+  }
+  if (chapter >= 7 && head.endsWith('ing')) skills.add('participle-ing')
+  if (chapter >= 7 && (head.endsWith('ed') || PARTICIPLES.has(head))) skills.add('participle-ed')
+  if (chapter >= 7 && between.length > 0 && info.tense === 'present') skills.add('agree-over-phrase')
   return [...skills]
 }
 

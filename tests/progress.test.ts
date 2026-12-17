@@ -28,8 +28,9 @@ describe('장 통과', () => {
   })
 
   it('다음 장의 내용이 준비되지 않았으면 넘어가지 않고 복습한다', () => {
+    const notReady = CHAPTERS.map((c) => (c.id >= 5 ? { ...c, skills: [] } : c))
     const s = [...SEED_SESSIONS, session('s3', 3, 4, 8, 8), session('s4', 4, 4, 2, 2)]
-    const p = chapterProgress(s, [], START)
+    const p = chapterProgress(s, [], START, notReady)
     expect(p.chapter).toBe(4)
     expect(p.waiting).toBe(true)
     expect(p.sessionsInChapter).toBe(4)

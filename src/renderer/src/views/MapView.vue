@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { skillInfo } from '../../../core/curriculum'
 import { STATE_LABEL, type SkillReport, type SkillState } from '../../../core/skills'
 import { SKILL_IDS, type Confidence, type SkillId } from '../../../core/types'
-import { data, reports } from '../state'
+import { data, progress, reports } from '../state'
 
 const ORDER: SkillState[] = ['illusion', 'unknown', 'shaky', 'know', 'insufficient']
 const SAYS: Record<SkillState, string> = {
@@ -21,7 +21,10 @@ const open = ref<SkillId | null>(null)
 const groups = computed(() =>
   ORDER.map((state) => ({
     state,
-    skills: SKILL_IDS.map((id) => reports.value[id]).filter((r) => r.state === state)
+    // 아직 가지 않은 장의 기술은 기회가 생기기 전까지 보여주지 않는다.
+    skills: SKILL_IDS.filter((id) => reports.value[id].recent.length > 0 || skillInfo(id).chapter <= progress.value.chapter)
+      .map((id) => reports.value[id])
+      .filter((r) => r.state === state)
   })).filter((g) => g.skills.length > 0)
 )
 
