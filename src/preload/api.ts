@@ -1,5 +1,5 @@
 import type {
-  AiResult, AiStatus, AiUsage, ContrastIn, ContrastOut, GenerateIn, GenerateOut, GradeIn, GradeOut, ModelId, ReviewIn,
+  AiResult, AiStatus, AiUsage, ContrastIn, ContrastOut, DrillIn, DrillOut, GenerateIn, GenerateOut, GradeIn, GradeOut, ModelId, ReviewIn,
   ReviewOut
 } from '../ai/schemas'
 
@@ -21,5 +21,6 @@ export interface Api {
     generate(input: GenerateIn): Promise<AiResult<GenerateOut>>
     contrast(input: ContrastIn): Promise<AiResult<ContrastOut>>
     review(input: ReviewIn): Promise<AiResult<ReviewOut>>
+    drill(input: DrillIn): Promise<AiResult<DrillOut>>
   }
 }

@@ -4,14 +4,14 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import type { z } from 'zod'
-import { contrastPrompt, generatePrompt, gradePrompt, reviewPrompt, SYSTEM } from './prompts'
+import { contrastPrompt, drillPrompt, generatePrompt, gradePrompt, reviewPrompt, SYSTEM } from './prompts'
 import {
-  zContrastOut, zGenerateOut, zGradeOut, zReviewOut,
-  type AiFailure, type ContrastIn, type ContrastOut, type GenerateIn, type GenerateOut, type GradeIn, type GradeOut,
+  zContrastOut, zDrillOut, zGenerateOut, zGradeOut, zReviewOut,
+  type AiFailure, type ContrastIn, type ContrastOut, type DrillIn, type DrillOut, type GenerateIn, type GenerateOut, type GradeIn, type GradeOut,
   type ReviewIn, type ReviewOut
 } from './schemas'
 
-export type Kind = 'grade' | 'generate' | 'contrast' | 'review'
+export type Kind = 'grade' | 'generate' | 'contrast' | 'review' | 'drill'
 
 export interface Usage {
   kind: Kind
@@ -46,7 +46,8 @@ const OPTIONS: Record<Kind, Options> = {
   grade: { effort: 'low', timeout: 20_000, maxRetries: 0 },
   generate: { effort: 'medium', timeout: 60_000, maxRetries: 1 },
   contrast: { effort: 'medium', timeout: 45_000, maxRetries: 0 },
-  review: { effort: 'low', timeout: 30_000, maxRetries: 0 }
+  review: { effort: 'low', timeout: 30_000, maxRetries: 0 },
+  drill: { effort: 'medium', timeout: 60_000, maxRetries: 1 }
 }
 
 async function call<S extends z.ZodType>(
@@ -108,3 +109,5 @@ export const callContrast = (c: Anthropic, model: string, input: ContrastIn): Pr
   call(c, model, 'contrast', zContrastOut, contrastPrompt(input))
 export const callReview = (c: Anthropic, model: string, input: ReviewIn): Promise<Called<ReviewOut>> =>
   call(c, model, 'review', zReviewOut, reviewPrompt(input))
+export const callDrill = (c: Anthropic, model: string, input: DrillIn): Promise<Called<DrillOut>> =>
+  call(c, model, 'drill', zDrillOut, drillPrompt(input))

@@ -4,7 +4,7 @@
 
 import { CHAPTERS, SKILLS, chapterOf } from '../core/curriculum'
 import { CONTRAST_NONE } from '../core/contrast'
-import type { ContrastIn, GenerateIn, GradeIn, ReviewIn } from './schemas'
+import type { ContrastIn, DrillIn, GenerateIn, GradeIn, ReviewIn } from './schemas'
 
 const skillLines = SKILLS.map((s) => `- ${s.id} (${s.chapter}장): ${s.label}. ${s.why} 예: ${s.example}`).join('\n')
 const chapterLines = CHAPTERS.map((c) => `- ${c.id}장 ${c.title}: ${c.allowed}`).join('\n')
@@ -83,6 +83,18 @@ ${chapterLines}
 - 빈칸에 아무것도 넣지 않는 것이 답일 수 있으면 보기에 "${CONTRAST_NONE}"을 넣는다.
 - 답은 보기 가운데 꼭 하나만 맞아야 한다.
 
+# 분해 문항을 만들 때
+
+"[분해 문항]"으로 시작하는 메시지를 받으면 읽기 연습 문항을 만든다. 학습자는 영어 문장을 보고 진짜 동사와 그 주어를 찾는다. 주어와 동사 사이에 꾸미는 말이 끼어 있어, 동사 바로 앞의 낱말이 주어처럼 보이는 문장이 좋은 문항이다. 읽기 연습이라 현재 장의 범위에 묶이지 않는다.
+
+- en: 영어 한 문장. 6~14단어. 마침표로 끝낸다. 쉼표, 부정문, 의문문, 접속사로 이은 문장은 쓰지 않는다. 문장은 주어로 시작한다.
+- subject: 주어의 핵심 낱말 하나 (The book on the table belongs ... 에서 book). verb: 문장의 진짜 동사 낱말 하나 (belongs). 둘 다 en에 있는 낱말 그대로 쓰고, 그 낱말이 문장에 한 번만 나오게 한다.
+- modifiers: 꾸미는 말을 하나씩. text는 en에 이어져 있는 낱말 그대로, kind는 prep(전치사구, 전치사로 시작), participle(분사구, -ing나 과거분사로 시작), relative(관계절, who · that · which · whose로 시작)다. 주어와 동사 사이에 적어도 하나가 있어야 한다. 동사 뒤의 전치사구도 빠짐없이 적는다.
+- modifiers를 모두 지우면 주어 바로 뒤에 동사가 와야 한다 (The book belongs).
+- ko: 문장 전체의 뜻. skel_ko: 뼈대만의 뜻 (그 책은 속한다).
+- why: 왜 그 낱말이 주어이고 동사인지 한국어 두 문장 안으로. 헷갈리기 쉬운 낱말을 짚어 말한다. 꺾쇠(< >)나 태그를 쓰지 않는다.
+- 문항들을 서로 다르게 한다. 전치사구, 분사구, 관계절을 고루 쓴다. 이미 있는 문항과 겹치지 않게 한다.
+
 # 총평을 쓸 때
 
 "[총평]"으로 시작하는 메시지를 받으면 회차 하나의 총평을 쓴다.
@@ -106,6 +118,10 @@ export function gradePrompt(input: GradeIn): string {
     `이 문장이 요구하는 기술: ${input.skills.join(', ')}`,
     `학습자 답: ${input.answer}`
   ].join('\n')
+}
+
+export function drillPrompt(input: DrillIn): string {
+  return ['[분해 문항]', `문항 수: ${input.count}`, '이미 있는 문항:', ...input.avoid.map((s) => `- ${s}`)].join('\n')
 }
 
 export function generatePrompt(input: GenerateIn): string {

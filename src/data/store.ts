@@ -1,6 +1,7 @@
 // 저장 계층. 화면과 core는 이 인터페이스만 안다.
 // 구현은 Firestore(firestore-store.ts)다. 개발 1단계의 로컬 파일 기록은 migrate.ts가 Firestore로 옮긴다.
 
+import type { Drill } from '../core/drill'
 import type { Attempt, Override, Regrade, Sentence, Session } from '../core/types'
 
 export interface Records {
@@ -9,6 +10,8 @@ export interface Records {
   sessions: Session[]
   /** 앱에서 추가된 문장 (AI가 만든 것). 첫 데이터 117문장은 코드와 함께 온다. */
   sentences: Sentence[]
+  /** 앱에서 추가된 분해 문항 (AI가 만든 것). 첫 14문항은 코드와 함께 온다. */
+  drills: Drill[]
   /** 아직 서버에 올라가지 않고 이 기기에만 있는 문서 수 */
   pending: number
 }
@@ -24,6 +27,7 @@ export interface Store {
   addAttempt(attempt: Attempt): Promise<void>
   addSession(session: Session): Promise<void>
   addSentence(sentence: Sentence): Promise<void>
+  addDrill(drill: Drill): Promise<void>
   /** "내 답도 맞다". 시도 문서를 고치지 않고 표시를 추가한다. */
   addOverride(override: Override): Promise<void>
   /** 나중에 다시 채점한 결과. 시도 문서를 고치지 않고 따로 추가한다. */

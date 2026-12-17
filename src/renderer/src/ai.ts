@@ -1,6 +1,7 @@
 // 화면에서 AI를 부르는 곳. 실제 호출은 메인 프로세스가 한다(window.api.ai).
 // AI가 준 것은 core/ai-check가 확인한 뒤에만 쓴다. 안 되면 null을 돌려주고, 부른 쪽은 AI 없이 이어 간다.
 
+import { acceptDrills, type Drill } from '../../core/drill'
 import { reactive } from 'vue'
 import type { AiFailure, AiResult, AiUsage, ModelId } from '../../ai/schemas'
 import { DEFAULT_MODEL } from '../../ai/schemas'
@@ -144,6 +145,13 @@ export async function aiContrast(input: {
 }): Promise<ContrastItem[]> {
   const res = await ask(() => window.api.ai.contrast({ ...input, misses: input.misses.slice(-10) }))
   return 'failed' in res ? [] : acceptContrast(res.data.items, input.skill)
+}
+
+/** 분해 문항을 만든다. 코드의 확인을 통과한 것만 돌려준다. */
+export async function aiDrills(count: number, existing: Drill[]): Promise<Drill[]> {
+  const res = await ask(() => window.api.ai.drill({ count, avoid: existing.map((d) => d.words.join(' ')).slice(-150) }))
+  if ('failed' in res) return []
+  return acceptDrills(res.data.items, { existing, makeId: () => `drill-ai-${crypto.randomUUID()}` }).accepted.slice(0, count)
 }
 
 /** 회차 총평. 받은 사실에 없는 숫자를 말하면 버린다. */

@@ -2,7 +2,8 @@
 
 import { computed, reactive, ref } from 'vue'
 import { chapterProgress, WORD_LIMIT_MAX, wordLimit } from '../../core/progress'
-import { SEED_SENTENCES, SEED_SESSIONS, START } from '../../core/seed'
+import type { Drill } from '../../core/drill'
+import { DRILLS, SEED_SENTENCES, SEED_SESSIONS, START } from '../../core/seed'
 import { judgeSkills } from '../../core/skills'
 import { wordCount } from '../../core/text'
 import { SCHEMA, type Attempt, type Regrade, type Sentence, type Session } from '../../core/types'
@@ -38,6 +39,7 @@ export const data = reactive({
   loaded: false,
   error: '',
   sentences: [...SEED_SENTENCES] as Sentence[],
+  drills: [...DRILLS] as Drill[],
   attempts: [] as Attempt[],
   sessions: [] as Session[],
   /** 아직 서버에 올라가지 않고 이 기기에만 있는 문서 수 */
@@ -52,6 +54,7 @@ const justAdded = {
   attempts: new Map<string, Attempt>(),
   sessions: new Map<string, Session>(),
   sentences: new Map<string, Sentence>(),
+  drills: new Map<string, Drill>(),
   accepted: new Set<string>(),
   /** 시도 id → 다시 채점한 결과 */
   regraded: new Map<string, Regrade>()
@@ -70,11 +73,13 @@ function onRecords(records: Records): void {
   }
   for (const s of records.sessions) justAdded.sessions.delete(s.id)
   for (const s of records.sentences) justAdded.sentences.delete(s.id)
+  for (const d of records.drills) justAdded.drills.delete(d.id)
   data.attempts = [...records.attempts, ...justAdded.attempts.values()]
     .map(withRegrade)
     .map((a) => (justAdded.accepted.has(a.id) && !a.overridden ? { ...a, overridden: true } : a))
   data.sessions = [...records.sessions, ...justAdded.sessions.values()]
   data.sentences = [...SEED_SENTENCES, ...records.sentences, ...justAdded.sentences.values()]
+  data.drills = [...DRILLS, ...records.drills, ...justAdded.drills.values()]
   data.pending = records.pending
   const first = !data.loaded
   data.loaded = true
@@ -88,6 +93,7 @@ function reset(): void {
   justAdded.attempts.clear()
   justAdded.sessions.clear()
   justAdded.sentences.clear()
+  justAdded.drills.clear()
   justAdded.accepted.clear()
   justAdded.regraded.clear()
   data.loaded = false
@@ -95,6 +101,7 @@ function reset(): void {
   data.attempts = []
   data.sessions = []
   data.sentences = [...SEED_SENTENCES]
+  data.drills = [...DRILLS]
   data.pending = 0
 }
 
@@ -184,6 +191,13 @@ export async function saveSentence(sentence: Sentence): Promise<void> {
   await need().addSentence(sentence)
   justAdded.sentences.set(sentence.id, sentence)
   data.sentences.push(sentence)
+}
+
+/** AI가 만든 분해 문항을 저장한다. */
+export async function saveDrill(drill: Drill): Promise<void> {
+  await need().addDrill(drill)
+  justAdded.drills.set(drill.id, drill)
+  data.drills.push(drill)
 }
 
 // ── 나중에 채점 ──────────────────────────────────────────

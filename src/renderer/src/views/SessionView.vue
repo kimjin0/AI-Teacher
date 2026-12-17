@@ -6,8 +6,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { canContrast, makeContrast, skillNeedingContrast, type ContrastItem } from '../../../core/contrast'
 import { chapterOf, skillInfo } from '../../../core/curriculum'
 import { CONTENT_FROM_CHAPTER } from '../../../core/progress'
-import { DRILLS } from '../../../core/seed'
-import { drillDue, drillScore, pickDrills } from '../../../core/drill'
+import { drillDue, drillNeed, drillScore, drillToSentence, pickDrills, type Drill } from '../../../core/drill'
 import { beforeAfter, contentLine, gateLine, nextUpLine, predictionLine, predictionTrend, selfCauseScore, todayFocus } from '../../../core/goals'
 import { generationNeeds, planSession, type PlanItem } from '../../../core/plan'
 import { grammarOk } from '../../../core/progress'
@@ -17,10 +16,10 @@ import BuildCard from '../components/BuildCard.vue'
 import ContrastCard from '../components/ContrastCard.vue'
 import DrillCard from '../components/DrillCard.vue'
 import SpeakCard from '../components/SpeakCard.vue'
-import { ai, aiAvailable, aiContrast, aiGenerate, aiReview } from '../ai'
+import { ai, aiAvailable, aiContrast, aiDrills, aiGenerate, aiReview } from '../ai'
 import { fromInput, isComposing } from '../keys'
 import { stopSpeaking } from '../speech'
-import { allSessions, data, deviceName, limit, progress, regradePending, reports, saveSentence, saveSession } from '../state'
+import { allSessions, data, deviceName, limit, progress, regradePending, reports, saveDrill, saveSentence, saveSession } from '../state'
 
 const emit = defineEmits<{ close: [] }>()
 
@@ -32,9 +31,13 @@ const wordLimitAtStart = limit.value.limit
 const before = judgeSkills(data.attempts)
 const wasWaiting = progress.value.waiting
 const focus = todayFocus(reports.value)
-// 분해 패스는 직전 회차에 하지 않았을 때만 넣는다.
-const drills = drillDue(allSessions.value) ? pickDrills(DRILLS, data.attempts) : []
+// 분해 패스는 직전 회차에 하지 않았을 때만 넣는다. 문항은 준비 단계에서 고른다.
+const drillTurn = drillDue(allSessions.value)
+const drills = ref<Drill[]>([])
+const madeDrills = ref(0)
 const drillIndex = ref(0)
+/** 분해에서 넘어온 조립 문장의 id */
+const drilledId = ref<string | null>(null)
 
 const items = ref<PlanItem[]>([])
 /** 5장부터: 이번 회차에 그 장에서 배우는 것이 든 문장 수. 3개가 안 되면 통과 회차로 세지 않는다. */
@@ -64,9 +67,17 @@ const review = ref<string | null | undefined>(null)
 async function prepare(): Promise<void> {
   const base = { attempts: data.attempts, reports: reports.value, chapter, wordLimit: wordLimitAtStart }
   const needs = aiAvailable() ? generationNeeds({ ...base, sentences: data.sentences }) : []
-  if (needs.length) {
+  // 풀지 않은 분해 문항이 떨어졌으면 새로 만든다.
+  const drillCount = drillTurn && aiAvailable() ? drillNeed(data.drills, data.attempts) : 0
+  if (needs.length || drillCount) {
     generating.value = true
     const work = (async () => {
+      if (drillCount) {
+        for (const d of await aiDrills(drillCount, data.drills)) {
+          await saveDrill(d)
+          madeDrills.value++
+        }
+      }
       for (const need of needs) {
         const { accepted } = await aiGenerate({ ...need, chapter, wordLimit: wordLimitAtStart, sentences: data.sentences })
         // 확인을 통과한 문장은 저장해 두고 다음에도 쓴다.
@@ -81,6 +92,7 @@ async function prepare(): Promise<void> {
     generating.value = false
   }
   items.value = planSession({ ...base, sentences: data.sentences, seed: Date.now() }).items
+  drills.value = drillTurn ? pickDrills(data.drills, data.attempts) : []
   phase.value = items.value.length ? 'intro' : 'end'
   void nextTick(() => predictInput.value?.focus())
 }
@@ -136,7 +148,7 @@ const passedChapter = computed(
 function begin(): void {
   if (predictedNumber.value === null) return
   predictInput.value?.blur()
-  phase.value = drills.length ? 'drill' : 'build'
+  phase.value = drills.value.length ? 'drill' : 'build'
 }
 
 async function finish(): Promise<void> {
@@ -242,9 +254,38 @@ function nextContrast(): void {
   advance()
 }
 
-function nextDrill(): void {
-  if (drillIndex.value + 1 < drills.length) drillIndex.value++
-  else phase.value = 'build'
+async function nextDrill(): Promise<void> {
+  if (drillIndex.value + 1 < drills.value.length) {
+    drillIndex.value++
+    return
+  }
+  await useDrilled().catch(() => undefined)
+  phase.value = 'build'
+}
+
+/**
+ * 분해에서 맞힌 문장 하나를 이 회차의 조립 문장으로 쓴다 (GUIDE 3장).
+ * 지금 장의 범위와 문장 길이 안에 있고, 아직 두 번 조립해 보지 않은 문장일 때만이다.
+ */
+async function useDrilled(): Promise<void> {
+  const solved = new Set(mine.value.filter((a) => a.mode === 'drill' && a.verdict === 'correct').map((a) => a.sentenceId))
+  for (const d of drills.value) {
+    if (!solved.has(d.id)) continue
+    const sentence = drillToSentence(d, chapter, wordLimitAtStart)
+    if (!sentence || items.value.some((i) => i.sentence.id === sentence.id)) continue
+    if (data.attempts.filter((a) => a.mode === 'build' && a.sentenceId === sentence.id).length >= 2) continue
+    // 앞 장의 문장 가운데 맨 뒤의 것과 바꾼다. 급한 기술과 확인 몫은 건드리지 않는다.
+    const own = chapterOf(chapter).skills
+    const spare = (i: (typeof items.value)[number]): boolean => i.slot === 'chapter' && !i.sentence.skills.some((id) => own.includes(id))
+    let at = -1
+    items.value.forEach((i, k) => { if (spare(i)) at = k })
+    if (at < 0) items.value.forEach((i, k) => { if (i.slot === 'chapter') at = k })
+    if (at < 0) return
+    if (!data.sentences.some((s) => s.id === sentence.id)) await saveSentence(sentence)
+    items.value[at] = { sentence, slot: 'chapter', target: null }
+    drilledId.value = sentence.id
+    return
+  }
 }
 
 function nextSpeak(): void {
@@ -319,8 +360,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <li v-if="slots.recheck && recheckSkill">"안다" 확인 {{ slots.recheck }}문장 ({{ skillInfo(recheckSkill).label }})</li>
           <li>{{ wordLimitAtStart }}단어까지</li>
           <li v-if="made">새 문장 {{ made }}개를 만들었다</li>
+          <li v-if="madeDrills">새 분해 문항 {{ madeDrills }}개를 만들었다</li>
         </ul>
-        <p class="muted small">이번 한국어에는 꾸미는 말(who, that)이 없다. 주어 + 동사를 먼저 쓴다.</p>
+        <p v-if="chapter < 8" class="muted small">이번 한국어에는 꾸미는 절(who, that)이 없다. 주어 + 동사를 먼저 쓴다.</p>
+        <p v-else class="muted small">꾸미는 말이 길어도 주어 + 동사를 먼저 쓴다.</p>
       </div>
 
       <div class="card">
@@ -346,14 +389,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <DrillCard :key="`d${drillIndex}`" :drill="drills[drillIndex]!" :chapter="chapter" :session-id="sessionId" @next="nextDrill" />
     </template>
 
-    <BuildCard
-      v-else-if="phase === 'build'"
-      :key="`b${index}`"
-      :item="items[index]!"
-      :chapter="chapter"
-      :session-id="sessionId"
-      @next="nextBuild"
-    />
+    <template v-else-if="phase === 'build'">
+      <p v-if="items[index]!.sentence.id === drilledId" class="notice">방금 분해한 문장이다. 이번에는 한국어를 보고 만든다.</p>
+      <BuildCard :key="`b${index}`" :item="items[index]!" :chapter="chapter" :session-id="sessionId" @next="nextBuild" />
+    </template>
 
     <template v-else-if="phase === 'contrast' && contrastSkill">
       <p class="notice">

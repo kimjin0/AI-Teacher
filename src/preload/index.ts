@@ -17,7 +17,8 @@ const api: Api = {
     grade: (input) => call('ai:grade', input),
     generate: (input) => call('ai:generate', input),
     contrast: (input) => call('ai:contrast', input),
-    review: (input) => call('ai:review', input)
+    review: (input) => call('ai:review', input),
+    drill: (input) => call('ai:drill', input)
   }
 }
 

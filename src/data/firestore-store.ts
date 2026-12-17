@@ -1,5 +1,5 @@
 // Firestore 저장소 (GUIDE 8장).
-//   users/{uid}/attempts · sessions · sentences · overrides · regrades
+//   users/{uid}/attempts · sessions · sentences · drills · overrides · regrades
 // 문서 ID는 기기에서 만든다. 문서를 새로 만들기만 하고 고치지 않으므로 두 기기가 서로 덮어쓰지 않는다.
 
 import { collection, doc, onSnapshot, setDoc, type Firestore } from 'firebase/firestore'
@@ -7,9 +7,10 @@ import {
   zAttempt, zOverride, zRegrade, zSentence, zSession,
   type Attempt, type Override, type Regrade, type Sentence, type Session
 } from '../core/types'
+import { zDrill, type Drill } from '../core/drill'
 import { applyOverrides, applyRegrades, valid, type Records, type Store } from './store'
 
-const NAMES = ['attempts', 'sessions', 'sentences', 'overrides', 'regrades'] as const
+const NAMES = ['attempts', 'sessions', 'sentences', 'drills', 'overrides', 'regrades'] as const
 type Name = (typeof NAMES)[number]
 
 export function createFirestoreStore(db: Firestore, uid: string, onWriteError: (err: Error) => void): Store {
@@ -27,7 +28,7 @@ export function createFirestoreStore(db: Firestore, uid: string, onWriteError: (
   return {
     subscribe(onRecords, onError) {
       const raw: Partial<Record<Name, unknown[]>> = {}
-      const waiting: Record<Name, number> = { attempts: 0, sessions: 0, sentences: 0, overrides: 0, regrades: 0 }
+      const waiting: Record<Name, number> = { attempts: 0, sessions: 0, sentences: 0, drills: 0, overrides: 0, regrades: 0 }
 
       const emit = (): void => {
         if (NAMES.some((n) => raw[n] === undefined)) return
@@ -38,6 +39,7 @@ export function createFirestoreStore(db: Firestore, uid: string, onWriteError: (
           ),
           sessions: valid<Session>(raw.sessions!, zSession),
           sentences: valid<Sentence>(raw.sentences!, zSentence),
+          drills: valid<Drill>(raw.drills!, zDrill),
           pending: NAMES.reduce((sum, n) => sum + waiting[n], 0)
         }
         onRecords(records)
@@ -60,6 +62,7 @@ export function createFirestoreStore(db: Firestore, uid: string, onWriteError: (
     addAttempt: (attempt) => put('attempts', attempt.id, zAttempt.parse(attempt)),
     addSession: (session) => put('sessions', session.id, zSession.parse(session)),
     addSentence: (sentence) => put('sentences', sentence.id, zSentence.parse(sentence)),
+    addDrill: (drill) => put('drills', drill.id, zDrill.parse(drill)),
     addOverride: (override) => put('overrides', override.id, zOverride.parse(override)),
     addRegrade: (regrade) => put('regrades', regrade.id, zRegrade.parse(regrade))
   }

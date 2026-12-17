@@ -59,6 +59,13 @@ export const zReviewIn = z.object({
 })
 export type ReviewIn = z.infer<typeof zReviewIn>
 
+export const zDrillIn = z.object({
+  count: z.number().int().min(1).max(8),
+  /** 겹치면 안 되는 문항 (영어) */
+  avoid: z.array(text(300)).max(200)
+})
+export type DrillIn = z.infer<typeof zDrillIn>
+
 // ── 출력 ─────────────────────────────────────────────────
 
 export const zGradeOut = z.object({
@@ -96,6 +103,21 @@ export const zContrastOut = z.object({
   )
 })
 export type ContrastOut = z.infer<typeof zContrastOut>
+
+export const zDrillOut = z.object({
+  items: z.array(
+    z.object({
+      en: z.string(),
+      subject: z.string(),
+      verb: z.string(),
+      modifiers: z.array(z.object({ text: z.string(), kind: z.enum(['prep', 'participle', 'relative']) })),
+      ko: z.string(),
+      skel_ko: z.string(),
+      why: z.string()
+    })
+  )
+})
+export type DrillOut = z.infer<typeof zDrillOut>
 
 export const zReviewOut = z.object({ text: z.string() })
 export type ReviewOut = z.infer<typeof zReviewOut>

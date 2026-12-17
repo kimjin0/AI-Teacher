@@ -7,9 +7,9 @@ import { app, ipcMain, safeStorage } from 'electron'
 import { appendFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { z } from 'zod'
-import { AiError, callContrast, callGenerate, callGrade, callReview, reasonOf, type Called, type Usage } from '../ai/call'
+import { AiError, callContrast, callDrill, callGenerate, callGrade, callReview, reasonOf, type Called, type Usage } from '../ai/call'
 import {
-  DEFAULT_MODEL, isModelId, MODELS, zContrastIn, zGenerateIn, zGradeIn, zReviewIn,
+  DEFAULT_MODEL, isModelId, MODELS, zContrastIn, zDrillIn, zGenerateIn, zGradeIn, zReviewIn,
   type AiFailure, type AiResult, type AiStatus, type AiUsage, type ModelId
 } from '../ai/schemas'
 
@@ -184,4 +184,5 @@ export function setupAi(): void {
   handle('ai:generate', zGenerateIn, callGenerate)
   handle('ai:contrast', zContrastIn, callContrast)
   handle('ai:review', zReviewIn, callReview)
+  handle('ai:drill', zDrillIn, callDrill)
 }
