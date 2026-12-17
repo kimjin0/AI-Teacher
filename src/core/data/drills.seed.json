@@ -1,0 +1,486 @@
+[
+ {
+  "schema": 1,
+  "id": "drill-01",
+  "level": "prep",
+  "words": [
+   "The",
+   "book",
+   "on",
+   "the",
+   "table",
+   "belongs",
+   "to",
+   "my",
+   "sister."
+  ],
+  "subject": 1,
+  "verb": 5,
+  "spans": [
+   {
+    "s": 2,
+    "e": 4,
+    "t": "prep"
+   },
+   {
+    "s": 6,
+    "e": 8,
+    "t": "prep"
+   }
+  ],
+  "skelKo": "그 책은 속한다",
+  "fullKo": "탁자 위에 있는 그 책은 내 여동생 것이다.",
+  "why": "on the table을 지우면 The book belongs만 남습니다. 바로 앞에 있는 table이 주어처럼 보이지만, 전치사 on 뒤에 묶여 있어서 주어가 될 수 없어요.",
+  "verbWhy": "주어 book이 단수라서 -s가 붙었다. 바로 앞의 table에 끌리지 않는 게 핵심.",
+  "pattern": "1형식 · 주어 + 동사",
+  "origin": "seed"
+ },
+ {
+  "schema": 1,
+  "id": "drill-02",
+  "level": "prep",
+  "words": [
+   "One",
+   "of",
+   "my",
+   "friends",
+   "works",
+   "at",
+   "a",
+   "hospital",
+   "in",
+   "Seoul."
+  ],
+  "subject": 0,
+  "verb": 4,
+  "spans": [
+   {
+    "s": 1,
+    "e": 3,
+    "t": "prep"
+   },
+   {
+    "s": 5,
+    "e": 7,
+    "t": "prep"
+   },
+   {
+    "s": 8,
+    "e": 9,
+    "t": "prep"
+   }
+  ],
+  "skelKo": "한 명이 일한다",
+  "fullKo": "내 친구들 중 한 명은 서울의 한 병원에서 일한다.",
+  "why": "주어는 friends가 아니라 One입니다. 그래서 동사도 work가 아니라 works예요. of my friends처럼 전치사구가 주어 뒤에 붙으면 수 일치를 틀리기 쉬운 대표적인 자리입니다.",
+  "verbWhy": "주어가 friends가 아니라 One이라 단수다. work가 아니라 works.",
+  "pattern": "1형식 · 주어 + 동사",
+  "origin": "seed"
+ },
+ {
+  "schema": 1,
+  "id": "drill-03",
+  "level": "prep",
+  "words": [
+   "The",
+   "price",
+   "of",
+   "these",
+   "shoes",
+   "seems",
+   "too",
+   "high."
+  ],
+  "subject": 1,
+  "verb": 5,
+  "spans": [
+   {
+    "s": 2,
+    "e": 4,
+    "t": "prep"
+   }
+  ],
+  "skelKo": "가격이 너무 비싸 보인다",
+  "fullKo": "이 신발의 가격은 너무 비싸 보인다.",
+  "why": "shoes는 복수지만 주어가 아닙니다. 주어 price가 단수라서 seems로 받았어요.",
+  "verbWhy": "주어 price가 단수. shoes가 복수여도 동사는 주어만 따라간다.",
+  "pattern": "2형식 · 주어 + 동사 + 보어",
+  "origin": "seed"
+ },
+ {
+  "schema": 1,
+  "id": "drill-04",
+  "level": "participle",
+  "words": [
+   "The",
+   "man",
+   "sitting",
+   "on",
+   "the",
+   "bench",
+   "is",
+   "my",
+   "uncle."
+  ],
+  "subject": 1,
+  "verb": 6,
+  "spans": [
+   {
+    "s": 2,
+    "e": 5,
+    "t": "participle"
+   }
+  ],
+  "skelKo": "그 남자는 내 삼촌이다",
+  "fullKo": "벤치에 앉아 있는 그 남자는 내 삼촌이다.",
+  "why": "sitting on the bench 전체가 man을 꾸미는 덩어리입니다. 한국어의 \"벤치에 앉아 있는\"에 해당해요.",
+  "verbWhy": "sitting은 시제가 없어 동사가 될 수 없다. 시제를 든 건 is.",
+  "pattern": "2형식 · 주어 + 동사 + 보어",
+  "origin": "seed"
+ },
+ {
+  "schema": 1,
+  "id": "drill-05",
+  "level": "participle",
+  "words": [
+   "The",
+   "letter",
+   "written",
+   "by",
+   "my",
+   "grandmother",
+   "still",
+   "remains",
+   "in",
+   "the",
+   "box."
+  ],
+  "subject": 1,
+  "verb": 7,
+  "spans": [
+   {
+    "s": 2,
+    "e": 5,
+    "t": "participle"
+   },
+   {
+    "s": 8,
+    "e": 10,
+    "t": "prep"
+   }
+  ],
+  "skelKo": "그 편지는 남아 있다",
+  "fullKo": "할머니가 쓰신 그 편지는 아직 상자 안에 남아 있다.",
+  "why": "written은 \"쓰여진\"이라는 뜻의 수식어입니다. was written처럼 be동사가 앞에 있어야 진짜 동사가 돼요.",
+  "verbWhy": "written은 앞에 be나 have가 없어 수식어다. was written이었다면 동사가 된다.",
+  "pattern": "1형식 · 주어 + 동사",
+  "origin": "seed"
+ },
+ {
+  "schema": 1,
+  "id": "drill-06",
+  "level": "participle",
+  "words": [
+   "The",
+   "people",
+   "waiting",
+   "for",
+   "the",
+   "bus",
+   "looked",
+   "cold."
+  ],
+  "subject": 1,
+  "verb": 6,
+  "spans": [
+   {
+    "s": 2,
+    "e": 5,
+    "t": "participle"
+   }
+  ],
+  "skelKo": "사람들은 추워 보였다",
+  "fullKo": "버스를 기다리던 사람들은 추워 보였다.",
+  "why": "waiting 앞에 were가 없다는 점에 주목하세요. be동사가 없으면 -ing는 동사가 아니라 수식어입니다.",
+  "verbWhy": "과거형은 주어가 단수든 복수든 모양이 같다. people이 복수여도 looked 그대로.",
+  "pattern": "2형식 · 주어 + 동사 + 보어",
+  "origin": "seed"
+ },
+ {
+  "schema": 1,
+  "id": "drill-07",
+  "level": "relative",
+  "words": [
+   "The",
+   "man",
+   "who",
+   "lives",
+   "next",
+   "door",
+   "works",
+   "at",
+   "a",
+   "bank."
+  ],
+  "subject": 1,
+  "verb": 6,
+  "spans": [
+   {
+    "s": 2,
+    "e": 5,
+    "t": "relative"
+   },
+   {
+    "s": 7,
+    "e": 9,
+    "t": "prep"
+   }
+  ],
+  "skelKo": "그 남자는 일한다",
+  "fullKo": "옆집에 사는 그 남자는 은행에서 일한다.",
+  "why": "동사처럼 보이는 단어가 lives와 works 둘입니다. who부터 door까지를 괄호로 묶어 지우면 The man works가 남아요. 괄호 안에 들어간 동사는 뼈대가 아닙니다.",
+  "verbWhy": "lives와 works 둘 다 3인칭 단수형이지만, lives의 주어는 who(= man)이고 works의 주어가 진짜 주어다.",
+  "pattern": "1형식 · 주어 + 동사",
+  "origin": "seed"
+ },
+ {
+  "schema": 1,
+  "id": "drill-08",
+  "level": "relative",
+  "words": [
+   "The",
+   "book",
+   "that",
+   "I",
+   "bought",
+   "yesterday",
+   "was",
+   "very",
+   "interesting."
+  ],
+  "subject": 1,
+  "verb": 6,
+  "spans": [
+   {
+    "s": 2,
+    "e": 5,
+    "t": "relative"
+   }
+  ],
+  "skelKo": "그 책은 아주 흥미로웠다",
+  "fullKo": "내가 어제 산 그 책은 아주 흥미로웠다.",
+  "why": "관계대명사절 안에는 I bought라는 또 하나의 주어+동사 세트가 들어 있습니다. 그 세트는 괄호 안 소속이에요.",
+  "verbWhy": "관계절 안 bought도 과거형이지만 그 주어는 I다. 주절의 시제를 든 건 was.",
+  "pattern": "2형식 · 주어 + 동사 + 보어",
+  "origin": "seed"
+ },
+ {
+  "schema": 1,
+  "id": "drill-09",
+  "level": "relative",
+  "words": [
+   "The",
+   "woman",
+   "who",
+   "called",
+   "you",
+   "this",
+   "morning",
+   "is",
+   "waiting",
+   "outside."
+  ],
+  "subject": 1,
+  "verb": 7,
+  "spans": [
+   {
+    "s": 2,
+    "e": 6,
+    "t": "relative"
+   }
+  ],
+  "skelKo": "그 여자가 기다리고 있다",
+  "fullKo": "오늘 아침에 너에게 전화한 그 여자가 밖에서 기다리고 있다.",
+  "why": "동사 후보가 called, is, waiting 셋이나 됩니다. called는 관계절 소속, waiting은 시제 없음. 남는 건 is뿐이에요.",
+  "verbWhy": "is waiting은 두 단어가 한 덩어리. 시제와 수를 든 건 앞의 is이고, waiting은 현재분사라 혼자서는 동사가 못 된다.",
+  "pattern": "1형식 · 주어 + 동사",
+  "origin": "seed"
+ },
+ {
+  "schema": 1,
+  "id": "drill-10",
+  "level": "relative",
+  "words": [
+   "The",
+   "restaurant",
+   "which",
+   "we",
+   "visited",
+   "last",
+   "week",
+   "has",
+   "closed."
+  ],
+  "subject": 1,
+  "verb": 7,
+  "spans": [
+   {
+    "s": 2,
+    "e": 6,
+    "t": "relative"
+   }
+  ],
+  "skelKo": "그 식당은 문을 닫았다",
+  "fullKo": "우리가 지난주에 갔던 그 식당은 문을 닫았다.",
+  "why": "has closed처럼 두 단어가 한 덩어리일 때, 시제를 들고 있는 건 항상 앞쪽(have/has/had, be, will 등)입니다.",
+  "verbWhy": "has closed도 한 덩어리. has가 시제와 수를 들고, closed는 과거분사다. 과거형 closed와 생김새가 같아 헷갈리기 쉽다.",
+  "pattern": "1형식 · 주어 + 동사",
+  "origin": "seed"
+ },
+ {
+  "schema": 1,
+  "id": "drill-11",
+  "level": "relative",
+  "words": [
+   "The",
+   "students",
+   "whose",
+   "parents",
+   "came",
+   "to",
+   "the",
+   "meeting",
+   "received",
+   "a",
+   "gift."
+  ],
+  "subject": 1,
+  "verb": 8,
+  "spans": [
+   {
+    "s": 2,
+    "e": 7,
+    "t": "relative"
+   }
+  ],
+  "skelKo": "학생들이 선물을 받았다",
+  "fullKo": "부모님이 모임에 오신 학생들이 선물을 받았다.",
+  "why": "whose도 관계대명사입니다. whose parents came to the meeting 전체가 students를 꾸며요.",
+  "verbWhy": "관계절 안 came의 주어는 parents다. 주절 주어 students가 받는 동사는 received.",
+  "pattern": "3형식 · 주어 + 동사 + 목적어",
+  "origin": "seed"
+ },
+ {
+  "schema": 1,
+  "id": "drill-12",
+  "level": "mixed",
+  "words": [
+   "The",
+   "report",
+   "written",
+   "by",
+   "the",
+   "team",
+   "that",
+   "joined",
+   "last",
+   "month",
+   "surprised",
+   "everyone."
+  ],
+  "subject": 1,
+  "verb": 10,
+  "spans": [
+   {
+    "s": 2,
+    "e": 5,
+    "t": "participle"
+   },
+   {
+    "s": 6,
+    "e": 9,
+    "t": "relative"
+   }
+  ],
+  "skelKo": "그 보고서가 모두를 놀라게 했다",
+  "fullKo": "지난달 합류한 팀이 작성한 그 보고서가 모두를 놀라게 했다.",
+  "why": "수식어가 두 겹입니다. 분사구 written by the team이 report를 꾸미고, 관계절 that joined last month가 그 안의 team을 다시 꾸며요. 둘 다 지우면 The report surprised everyone.",
+  "verbWhy": "동사처럼 보이는 게 written, joined, surprised 셋. 앞의 둘은 각각 분사구와 관계절 소속이다.",
+  "pattern": "3형식 · 주어 + 동사 + 목적어",
+  "origin": "seed"
+ },
+ {
+  "schema": 1,
+  "id": "drill-13",
+  "level": "mixed",
+  "words": [
+   "One",
+   "of",
+   "the",
+   "problems",
+   "that",
+   "we",
+   "discussed",
+   "in",
+   "the",
+   "meeting",
+   "still",
+   "remains",
+   "unsolved."
+  ],
+  "subject": 0,
+  "verb": 11,
+  "spans": [
+   {
+    "s": 1,
+    "e": 3,
+    "t": "prep"
+   },
+   {
+    "s": 4,
+    "e": 9,
+    "t": "relative"
+   }
+  ],
+  "skelKo": "하나는 해결되지 않은 채 남아 있다",
+  "fullKo": "우리가 회의에서 논의한 문제들 중 하나는 아직 해결되지 않은 채 남아 있다.",
+  "why": "주어 One과 동사 remains 사이에 수식어가 10단어나 끼어 있습니다. 그래도 수 일치는 One 기준이라 remains예요.",
+  "verbWhy": "주어와 동사 사이에 10단어가 끼었지만 수 일치는 One 기준이다. problems에 끌리면 remain으로 틀린다.",
+  "pattern": "2형식 · 주어 + 동사 + 보어",
+  "origin": "seed"
+ },
+ {
+  "schema": 1,
+  "id": "drill-14",
+  "level": "mixed",
+  "words": [
+   "The",
+   "emails",
+   "which",
+   "arrived",
+   "while",
+   "I",
+   "was",
+   "away",
+   "need",
+   "an",
+   "answer",
+   "today."
+  ],
+  "subject": 1,
+  "verb": 8,
+  "spans": [
+   {
+    "s": 2,
+    "e": 7,
+    "t": "relative"
+   }
+  ],
+  "skelKo": "이메일들은 답장이 필요하다",
+  "fullKo": "내가 없는 동안 도착한 이메일들은 오늘 답장이 필요하다.",
+  "why": "동사 후보가 arrived, was, need 셋입니다. 앞의 둘은 관계절 안에 중첩된 절 소속이에요. 주어 emails가 복수라서 need(s 없음)로 받았습니다.",
+  "verbWhy": "주어 emails가 복수라 -s가 붙지 않는다. 단수였다면 needs.",
+  "pattern": "3형식 · 주어 + 동사 + 목적어",
+  "origin": "seed"
+ }
+]

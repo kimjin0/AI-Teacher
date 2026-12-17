@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { CHAPTERS, chapterOf } from '../../../core/curriculum'
-import { gateLine, lengthLine, nextUpLine, ownedSentences, sessionCount, todayFocus } from '../../../core/goals'
+import { drillDue } from '../../../core/drill'
+import {
+  beforeAfter, gateLine, lengthLine, nextUpLine, ownedSentences, passStreak, predictionLine, predictionTrend, sessionCount, todayFocus
+} from '../../../core/goals'
 import { PAST_CHAPTERS } from '../../../core/seed'
 import { fromInput, isComposing } from '../keys'
 import { allSessions, data, limit, progress, reports } from '../state'
@@ -11,6 +14,10 @@ const emit = defineEmits<{ start: []; map: [] }>()
 const chapter = computed(() => chapterOf(progress.value.chapter))
 const focus = computed(() => todayFocus(reports.value))
 const evidence = computed(() => data.attempts.filter((a) => a.mode === 'build').length)
+const streak = computed(() => passStreak(allSessions.value, data.attempts))
+const trend = computed(() => predictionTrend(allSessions.value, data.attempts))
+const thenNow = computed(() => beforeAfter(data.attempts, data.sentences).slice(0, 3))
+const withDrill = computed(() => drillDue(allSessions.value))
 
 const path = computed(() => {
   const took = new Map<number, number>()
@@ -50,7 +57,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         아직 근거가 없다. <span class="why">회차를 하면 무엇을 알고 무엇에 약한지 쌓인다</span>
       </p>
       <p v-else class="line">급한 기술이 없다. <span class="why">{{ chapter.id }}장의 문장으로 간다</span></p>
-      <p class="muted">{{ nextUpLine(progress, limit.limit) }}</p>
+      <p class="muted">{{ nextUpLine(progress, limit.limit) }}<template v-if="withDrill">. 분해 2문항 먼저</template></p>
       <div class="actions">
         <button class="primary" @click="emit('start')">회차 시작 <kbd>Enter</kbd></button>
         <button class="ghost" @click="emit('map')">지도에서 근거 보기</button>
@@ -69,7 +76,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <p>끝낸 회차 <strong>{{ sessionCount(allSessions) }}</strong> (이 장 {{ progress.sessionsInChapter }})</p>
         <p>내 것이 된 문장 <strong>{{ ownedSentences(data.attempts) }}</strong></p>
         <p>문장 길이 <strong>{{ limit.limit }}단어</strong></p>
+        <p v-if="streak > 0">통과 기준을 넘은 회차 <strong>{{ streak }}</strong>번 연속</p>
+        <p v-if="trend.length">{{ predictionLine(trend) }}</p>
       </div>
+    </div>
+
+    <div v-if="thenNow.length" class="card">
+      <p class="label">전과 지금</p>
+      <dl v-for="p in thenNow" :key="p.sentenceId" class="then-now">
+        <dt>{{ p.ko }}</dt>
+        <dd class="en"><span class="miss">{{ p.before }}</span> <span class="muted">→</span> <span class="fix">{{ p.after }}</span></dd>
+      </dl>
     </div>
 
     <div class="card">

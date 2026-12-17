@@ -806,3 +806,83 @@ h1 {
   background: var(--surface);
   color: var(--text);
 }
+
+/* 분해 */
+.drill .words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 1.5rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.drill .word {
+  font: inherit;
+  color: inherit;
+  padding: 0.15rem 0.45rem;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+.drill .word:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.drill .word.cursor {
+  border-color: var(--accent);
+}
+
+.drill .word.picked,
+.drill .word.v,
+.mark.v {
+  background: var(--good-bg);
+  color: var(--good);
+}
+
+.drill .word.s,
+.mark.s {
+  background: var(--surface);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+.drill .word.dim {
+  opacity: 0.38;
+}
+
+.drill .word.miss {
+  background: var(--bad-bg);
+  color: var(--bad);
+  opacity: 1;
+}
+
+.mark {
+  padding: 0.05rem 0.35rem;
+  border-radius: 6px;
+}
+
+/* 목표 */
+.then-now {
+  margin: 0.5rem 0 0;
+}
+
+.then-now dt {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.then-now dd {
+  margin: 0 0 0.6rem;
+  font-size: 1.1rem;
+}
+
+.turned {
+  border-color: var(--good);
+}
+
+.turned .big {
+  font-size: 1.5rem;
+  color: var(--good);
+}

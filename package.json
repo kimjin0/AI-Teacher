@@ -10,7 +10,7 @@
     "start": "electron-vite preview",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
-    "seed": "tsx scripts/tag-sentences.ts",
+    "seed": "tsx scripts/tag-sentences.ts && tsx scripts/convert-drills.ts",
     "dist": "npm run build && electron-builder --mac",
     "dist:win": "npm run build && electron-builder --win",
     "eval:grade": "tsx scripts/eval-grade.ts"

@@ -1,10 +1,11 @@
-// 목표 지표 (GUIDE 9장). 개발 1단계에서는 다음 관문·다음에 할 것·회차 수·내 것이 된 문장만 계산한다.
+// 목표 지표 (GUIDE 9장). 모두 기록에서 계산한다. 점수나 배지는 만들지 않고, 실제로 바뀐 것만 보여준다.
 
 import { chapterOf, skillInfo } from './curriculum'
 import { mainSkillOf } from './grade-rule'
-import { grammarOk, LENGTH_UP_AT, type ChapterProgress } from './progress'
+import { grammarOk, LENGTH_UP_AT, sessionPasses, sessionScores, type ChapterProgress } from './progress'
 import { STATE_LABEL, urgentSkills, type SkillReport } from './skills'
-import type { Attempt, Session, SkillId } from './types'
+import { sameAnswer } from './text'
+import type { Attempt, Sentence, Session, SkillId } from './types'
 
 export type Cause = 'verb-form' | 'order' | 'word'
 
@@ -103,4 +104,85 @@ export function ownedSentences(attempts: Attempt[]): number {
 /** 끝낸 회차 수. 날짜가 아니라 회차로 센다. */
 export function sessionCount(sessions: Session[]): number {
   return sessions.length
+}
+
+const byEnd = (a: Session, b: Session): number => (a.endedAt < b.endedAt ? -1 : a.endedAt > b.endedAt ? 1 : 0)
+
+/**
+ * 연속 회차: 통과 기준(조립·말하기 8/10)을 넘은 회차가 가장 최근부터 몇 번 이어졌는가.
+ * 날짜가 아니라 회차로 센다. 며칠 쉬어도 끊기지 않고, 기준에 못 미친 회차에서만 끊긴다.
+ */
+export function passStreak(sessions: Session[], attempts: Attempt[]): number {
+  let n = 0
+  for (const s of [...sessions].sort(byEnd).reverse()) {
+    if (!sessionPasses(s, attempts, chapterOf(s.chapter))) break
+    n++
+  }
+  return n
+}
+
+export interface Prediction {
+  sessionId: string
+  predicted: number
+  actual: number
+  /** 예측과 실제의 차이 (0이면 정확히 맞혔다) */
+  gap: number
+}
+
+/** 예측 정확도: 예측을 적은 회차들의 예측과 실제. 오래된 것부터, 최근 n개. */
+export function predictionTrend(sessions: Session[], attempts: Attempt[], n = 5): Prediction[] {
+  const out: Prediction[] = []
+  for (const s of [...sessions].sort(byEnd)) {
+    if (s.predicted === null) continue
+    const actual = sessionScores(s, attempts).build.ok
+    out.push({ sessionId: s.id, predicted: s.predicted, actual, gap: Math.abs(s.predicted - actual) })
+  }
+  return out.slice(-n)
+}
+
+/** 예측 추이 한 줄. 예측한 회차가 없으면 빈 글. */
+export function predictionLine(trend: Prediction[]): string {
+  if (trend.length === 0) return ''
+  if (trend.length === 1) return `예측 ${trend[0]!.predicted} · 실제 ${trend[0]!.actual}`
+  return `예측과 실제의 차이: ${trend.map((t) => t.gap).join(' → ')} (최근 ${trend.length}회차)`
+}
+
+export interface BeforeAfter {
+  sentenceId: string
+  ko: string
+  /** 예전에 틀린 내 답 */
+  before: string
+  /** 나중에 맞힌 내 답 */
+  after: string
+  beforeAt: string
+  afterAt: string
+  /** 맞힌 답이 나온 회차 */
+  sessionId: string
+}
+
+/**
+ * 전과 지금: 예전에 틀린 문장을 나중에 맞힌 기록. 가장 최근에 맞힌 것부터.
+ * 문장마다 처음 틀린 답과, 그 뒤에 가장 최근에 맞힌 답을 짝짓는다. 실제로 쓴 답만 보여준다.
+ */
+export function beforeAfter(attempts: Attempt[], sentences: Sentence[]): BeforeAfter[] {
+  const bySentence = new Map<string, Attempt[]>()
+  for (const a of attempts) {
+    if (a.mode !== 'build' || !a.answer.trim()) continue
+    const list = bySentence.get(a.sentenceId)
+    if (list) list.push(a)
+    else bySentence.set(a.sentenceId, [a])
+  }
+  const ko = new Map(sentences.map((s) => [s.id, s.ko]))
+  const out: BeforeAfter[] = []
+  for (const [sentenceId, list] of bySentence) {
+    list.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
+    // "내 답도 맞다"로 뒤집은 답은 틀린 답이 아니다.
+    const wrong = list.find((a) => a.verdict === 'wrong' && !a.overridden)
+    if (!wrong) continue
+    const right = [...list].reverse().find((a) => a.at > wrong.at && a.verdict === 'correct')
+    const text = ko.get(sentenceId)
+    if (!right || !text || sameAnswer(wrong.answer, right.answer)) continue
+    out.push({ sentenceId, ko: text, before: wrong.answer, after: right.answer, beforeAt: wrong.at, afterAt: right.at, sessionId: right.sessionId })
+  }
+  return out.sort((a, b) => (a.afterAt < b.afterAt ? 1 : a.afterAt > b.afterAt ? -1 : 0))
 }

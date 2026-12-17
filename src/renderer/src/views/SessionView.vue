@@ -1,22 +1,25 @@
 <script setup lang="ts">
 // 회차 하나 (GUIDE 6장).
-// 준비(모자란 문장을 AI가 만든다) → 시작(오늘 할 것 · 예측) → 조립 10문장(도중에 짝 대조가 끼어들 수 있다) → 말하기 → 끝.
+// 준비(모자란 문장을 AI가 만든다) → 시작(오늘 할 것 · 예측) → (분해 2문항) → 조립 10문장(도중에 짝 대조가 끼어들 수 있다) → 말하기 → 끝.
 // AI를 쓸 수 없으면 있는 문장과 규칙으로 만든 짝 대조만으로 끝까지 간다.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { canContrast, makeContrast, skillNeedingContrast, type ContrastItem } from '../../../core/contrast'
 import { chapterOf, skillInfo } from '../../../core/curriculum'
-import { gateLine, nextUpLine, selfCauseScore, todayFocus } from '../../../core/goals'
+import { DRILLS } from '../../../core/seed'
+import { drillDue, drillScore, pickDrills } from '../../../core/drill'
+import { beforeAfter, gateLine, nextUpLine, predictionLine, predictionTrend, selfCauseScore, todayFocus } from '../../../core/goals'
 import { generationNeeds, planSession, type PlanItem } from '../../../core/plan'
 import { grammarOk } from '../../../core/progress'
 import { judgeSkills, needsWork, STATE_LABEL } from '../../../core/skills'
 import { SCHEMA, SKILL_IDS, type Session, type SkillId } from '../../../core/types'
 import BuildCard from '../components/BuildCard.vue'
 import ContrastCard from '../components/ContrastCard.vue'
+import DrillCard from '../components/DrillCard.vue'
 import SpeakCard from '../components/SpeakCard.vue'
 import { aiAvailable, aiContrast, aiGenerate, aiReview } from '../ai'
 import { fromInput, isComposing } from '../keys'
 import { stopSpeaking } from '../speech'
-import { data, deviceName, limit, progress, regradePending, reports, saveSentence, saveSession } from '../state'
+import { allSessions, data, deviceName, limit, progress, regradePending, reports, saveSentence, saveSession } from '../state'
 
 const emit = defineEmits<{ close: [] }>()
 
@@ -28,6 +31,9 @@ const wordLimitAtStart = limit.value.limit
 const before = judgeSkills(data.attempts)
 const wasWaiting = progress.value.waiting
 const focus = todayFocus(reports.value)
+// 분해 패스는 직전 회차에 하지 않았을 때만 넣는다.
+const drills = drillDue(allSessions.value) ? pickDrills(DRILLS, data.attempts) : []
+const drillIndex = ref(0)
 
 const items = ref<PlanItem[]>([])
 const slots = computed(() => ({
@@ -37,7 +43,7 @@ const slots = computed(() => ({
 }))
 const recheckSkill = computed(() => items.value.find((i) => i.slot === 'recheck')?.target ?? null)
 
-type Phase = 'prepare' | 'intro' | 'build' | 'making' | 'contrast' | 'speak' | 'end'
+type Phase = 'prepare' | 'intro' | 'drill' | 'build' | 'making' | 'contrast' | 'speak' | 'end'
 const phase = ref<Phase>('prepare')
 const index = ref(0)
 /** 이번 회차를 위해 AI가 새로 만든 문장 수 */
@@ -89,6 +95,10 @@ const score = (mode: 'build' | 'speak' | 'contrast') => {
 const build = computed(() => score('build'))
 const speak = computed(() => score('speak'))
 const contrast = computed(() => score('contrast'))
+const drill = computed(() => drillScore(mine.value))
+/** 이번 회차에 고친 문장: 예전에 틀렸고 오늘 맞힌 것 */
+const fixed = computed(() => beforeAfter(data.attempts, data.sentences).filter((p) => p.sessionId === sessionId).slice(0, 3))
+const trend = computed(() => predictionTrend(allSessions.value, data.attempts))
 const causes = computed(() => selfCauseScore(mine.value))
 const predictedNumber = computed(() => {
   const n = Number(predicted.value)
@@ -118,7 +128,7 @@ const passedChapter = computed(
 function begin(): void {
   if (predictedNumber.value === null) return
   predictInput.value?.blur()
-  phase.value = 'build'
+  phase.value = drills.length ? 'drill' : 'build'
 }
 
 async function finish(): Promise<void> {
@@ -134,7 +144,7 @@ async function finish(): Promise<void> {
     predicted: predictedNumber.value,
     build: build.value,
     speak: speak.value,
-    drill: null
+    drill: drill.value
   }
   try {
     await saveSession(session)
@@ -224,6 +234,11 @@ function nextContrast(): void {
   advance()
 }
 
+function nextDrill(): void {
+  if (drillIndex.value + 1 < drills.length) drillIndex.value++
+  else phase.value = 'build'
+}
+
 function nextSpeak(): void {
   if (index.value + 1 < items.value.length) index.value++
   else void finish()
@@ -255,6 +270,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <span v-if="phase === 'build' || phase === 'speak'" class="count">
         {{ phase === 'build' ? '조립' : '말하기' }} {{ index + 1 }} / {{ items.length }}
       </span>
+      <span v-else-if="phase === 'drill'" class="count">분해 {{ drillIndex + 1 }} / {{ drills.length }}</span>
       <span v-else-if="phase === 'contrast'" class="count">
         짝 대조 {{ contrastIndex + 1 }} / {{ contrastItems.length }}
       </span>
@@ -289,6 +305,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </template>
         <p v-else class="line">급한 기술이 없다. {{ chapter }}장의 문장으로 간다.</p>
         <ul class="mix">
+          <li v-if="drills.length">분해 {{ drills.length }}문항 먼저</li>
           <li v-if="slots.urgent">급한 기술 {{ slots.urgent }}문장</li>
           <li v-if="slots.chapter">{{ chapter }}장 {{ slots.chapter }}문장</li>
           <li v-if="slots.recheck && recheckSkill">"안다" 확인 {{ slots.recheck }}문장 ({{ skillInfo(recheckSkill).label }})</li>
@@ -315,6 +332,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <button class="primary" :disabled="predictedNumber === null" @click="begin">시작 <kbd>Enter</kbd></button>
       </div>
     </div>
+
+    <template v-else-if="phase === 'drill'">
+      <p class="notice">영어 문장을 읽고 뼈대를 찾는다. 꾸미는 말을 걷어 내면 주어와 동사가 남는다.</p>
+      <DrillCard :key="`d${drillIndex}`" :drill="drills[drillIndex]!" :chapter="chapter" :session-id="sessionId" @next="nextDrill" />
+    </template>
 
     <BuildCard
       v-else-if="phase === 'build'"
@@ -367,6 +389,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <p class="label">말하기</p>
           <p class="big">{{ speak.ok }}<span> / {{ speak.total }}</span></p>
           <p v-if="contrast.total" class="muted small">짝 대조 {{ contrast.ok }} / {{ contrast.total }}</p>
+          <p v-if="drill" class="muted small">분해 {{ drill.ok }} / {{ drill.total }}</p>
         </div>
       </div>
 
@@ -381,6 +404,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <p class="line">{{ chapter }}장 통과 기준을 넘었다.</p>
       </div>
 
+      <div v-for="c in changes.filter((x) => x.big)" :key="`big${c.id}`" class="card turned">
+        <p class="label">착각이 풀렸다</p>
+        <p class="big">{{ c.label }}</p>
+        <p>확실하다고 하고 틀리던 것을 이제 확실하게 맞힌다.</p>
+      </div>
+
       <div v-if="changes.length" class="card">
         <p class="label">바뀐 기술 상태</p>
         <ul class="changes">
@@ -390,6 +419,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </ul>
       </div>
 
+      <div v-if="fixed.length" class="card">
+        <p class="label">전과 지금</p>
+        <dl v-for="p in fixed" :key="p.sentenceId" class="then-now">
+          <dt>{{ p.ko }}</dt>
+          <dd class="en"><span class="miss">{{ p.before }}</span> <span class="muted">→</span> <span class="fix">{{ p.after }}</span></dd>
+        </dl>
+      </div>
+
       <div class="card">
         <p class="label">다음 관문</p>
         <p>{{ gateLine(progress) }}</p>
@@ -397,6 +434,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <p v-else-if="limit.lastChange < 0">문장 길이를 {{ limit.limit }}단어로 줄였다. 짧은 문장으로 다시 다진다.</p>
         <p v-else>문장 길이는 {{ limit.limit }}단어 그대로다.</p>
         <p v-if="causes.total">틀린 원인을 {{ causes.total }}번 중 {{ causes.hit }}번 맞게 짚었다.</p>
+        <p v-if="trend.length > 1">{{ predictionLine(trend) }}</p>
       </div>
 
       <div class="card next">
