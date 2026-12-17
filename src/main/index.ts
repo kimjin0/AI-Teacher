@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain, session } from 'electron'
 import { join } from 'node:path'
+import { setupAi } from './ai'
 import { FileStore, isCollection } from './file-store'
 
 const devUrl = app.isPackaged ? undefined : process.env['ELECTRON_RENDERER_URL']
@@ -44,6 +45,8 @@ void app.whenReady().then(() => {
     if (!isCollection(name)) throw new Error('알 수 없는 저장 대상')
     return store.list(name)
   })
+
+  setupAi()
 
   createWindow()
   app.on('activate', () => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 짝 대조 한 문제. 한 군데만 다른 문장에서 빈칸에 맞는 모양을 고른다.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import type { ContrastItem } from '../../../core/contrast'
+import { fillBlank, type ContrastItem } from '../../../core/contrast'
 import { SCHEMA, type Attempt } from '../../../core/types'
 import { fromInput, isComposing } from '../keys'
 import { speak } from '../speech'
@@ -17,7 +17,7 @@ const shownAt = performance.now()
 let pickedAt = 0
 
 const parts = computed(() => props.item.text.split('___'))
-const complete = computed(() => props.item.text.replace('___', props.item.answer))
+const complete = computed(() => fillBlank(props.item.text, props.item.answer))
 const ok = computed(() => picked.value === props.item.answer)
 
 async function pick(option: string): Promise<void> {

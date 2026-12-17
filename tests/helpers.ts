@@ -35,7 +35,7 @@ export function attempt(p: {
   }
 }
 
-export function session(id: string, day: number, chapter: number, build: number, speak: number): Session {
+export function session(id: string, day: number, chapter: number, build: number, speak: number, wordLimit = 8): Session {
   const d = String(day).padStart(2, '0')
   return {
     schema: SCHEMA,
@@ -44,7 +44,7 @@ export function session(id: string, day: number, chapter: number, build: number,
     endedAt: `2027-01-${d}T00:20:00.000Z`,
     device: 'test',
     chapter,
-    wordLimit: 8,
+    wordLimit,
     predicted: null,
     build: { ok: build, total: 10 },
     speak: { ok: speak, total: 10 },

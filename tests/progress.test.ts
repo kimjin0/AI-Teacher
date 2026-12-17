@@ -99,10 +99,24 @@ describe('문장 길이', () => {
   })
 
   it('지금 있는 가장 긴 문장보다 길게 올리지 않는다', () => {
-    const s = [...SEED_SESSIONS, session('s3', 3, 4, 9, 9), session('s4', 4, 4, 9, 9)]
+    const s = [...SEED_SESSIONS, session('s3', 3, 4, 9, 9), session('s4', 4, 4, 9, 9, 9)]
     const a = [...sessionAttempts('s3', 9, 9), ...sessionAttempts('s4', 9, 9)]
     expect(wordLimit(s, a, START)).toMatchObject({ limit: 10, atLongest: false })
     expect(wordLimit(s, a, START, 9)).toEqual({ limit: 9, lastChange: 0, atLongest: true })
+  })
+
+  it('상한이 풀려도 지난 회차들 때문에 한꺼번에 오르지 않는다', () => {
+    // 9단어에 막힌 채로 세 회차를 잘했다. 상한이 풀리면 한 단어만 오른다.
+    const s = [
+      ...SEED_SESSIONS,
+      session('s3', 3, 4, 9, 9),
+      session('s4', 4, 4, 9, 9, 9),
+      session('s5', 5, 4, 9, 9, 9),
+      session('s6', 6, 4, 9, 9, 9)
+    ]
+    const a = ['s3', 's4', 's5', 's6'].flatMap((id) => sessionAttempts(id, 9, 9))
+    expect(wordLimit(s, a, START, 9).limit).toBe(9)
+    expect(wordLimit(s, a, START).limit).toBe(10)
   })
 })
 

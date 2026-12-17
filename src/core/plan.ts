@@ -54,20 +54,61 @@ function shuffle<T>(list: T[], rand: () => number): T[] {
   return a
 }
 
-export function planSession(input: PlanInput): Plan {
-  const { sentences, attempts, reports, chapter, wordLimit, seed } = input
-  const rand = rng(seed)
-
+/** 낼 수 있는 문장과, 문장마다 조립해 본 횟수 */
+function candidates(input: Omit<PlanInput, 'reports' | 'seed'>): { inScope: Sentence[]; fresh: Sentence[]; tries: Map<string, number> } {
+  const { sentences, attempts, chapter, wordLimit } = input
   const builds = attempts.filter((a) => a.mode === 'build')
   const recentSessions = new Set(sessionOrder(builds).slice(-SKIP_RECENT_SESSIONS))
   const recent = new Set(builds.filter((a) => recentSessions.has(a.sessionId)).map((a) => a.sentenceId))
   const tries = new Map<string, number>()
   for (const a of builds) tries.set(a.sentenceId, (tries.get(a.sentenceId) ?? 0) + 1)
-
   const inScope = sentences.filter((s) => s.chapter <= chapter && wordCount(s.en) <= wordLimit)
-  let pool = inScope.filter((s) => !recent.has(s.id))
+  return { inScope, fresh: inScope.filter((s) => !recent.has(s.id)), tries }
+}
+
+/** 이만큼 조립해 본 문장은 외워서 맞힐 수 있으므로 새 문장으로 치지 않는다 */
+export const WORN_AFTER = 2
+export const GENERATE_MIN = 3
+export const GENERATE_MAX = 6
+
+export interface GenerationNeed {
+  target: SkillId | null
+  count: number
+  /** 이 길이 이상의 문장을 청한다. 길이 제한이 없으면 null. */
+  minWords: number | null
+}
+
+/**
+ * 회차를 짜기 전에 AI에게 만들어 달라고 할 문장 (GUIDE 7.1). 없으면 빈 배열.
+ * 급한 기술에 낼 새 문장이 몫보다 적을 때, 낼 문장 자체가 10개가 안 될 때,
+ * 문장 길이가 올라갔는데 그 길이의 문장이 없을 때만 만든다. 한 회차에 두 번까지 청한다.
+ */
+export function generationNeeds(input: Omit<PlanInput, 'seed'>): GenerationNeed[] {
+  const { fresh, tries } = candidates(input)
+  const ask = (short: number): number => Math.min(GENERATE_MAX, Math.max(GENERATE_MIN, short))
+  const urgent = urgentSkills(input.reports)
+    .slice(0, 2)
+    .filter((id) => id !== 'spelling' && id !== 'vocab')
+  const share = urgent.length === 1 ? SLOTS.urgent : SLOTS.urgent / 2
+  const needs: GenerationNeed[] = []
+  for (const id of urgent) {
+    const have = fresh.filter((s) => s.skills.includes(id) && (tries.get(s.id) ?? 0) < WORN_AFTER).length
+    if (have < share) needs.push({ target: id, count: ask(share - have), minWords: null })
+  }
+  if (needs.length === 0 && fresh.length < PLAN_SIZE) needs.push({ target: null, count: ask(PLAN_SIZE - fresh.length), minWords: null })
+  // 지금 길이의 문장이 있어야 길이를 올린 것이 연습이 된다.
+  const long = fresh.filter((s) => wordCount(s.en) >= input.wordLimit).length
+  if (needs.length < 2 && long < GENERATE_MIN) needs.push({ target: null, count: GENERATE_MIN, minWords: input.wordLimit })
+  return needs
+}
+
+export function planSession(input: PlanInput): Plan {
+  const { attempts, reports, chapter, seed } = input
+  const rand = rng(seed)
+
+  const { inScope, fresh, tries } = candidates(input)
   // 문장이 모자라면 최근 문장도 다시 쓴다. 범위(장·길이)는 넘지 않는다.
-  if (pool.length < PLAN_SIZE) pool = inScope
+  const pool = fresh.length < PLAN_SIZE ? inScope : fresh
 
   // 덜 풀어 본 문장이 먼저 오게 한다. 같은 횟수 안에서는 섞는다.
   const ordered = shuffle(pool, rand).sort((a, b) => (tries.get(a.id) ?? 0) - (tries.get(b.id) ?? 0))

@@ -107,6 +107,21 @@ export const zOverride = z.object({
 })
 export type Override = z.infer<typeof zOverride>
 
+// 나중에 다시 채점한 결과. 시도 문서를 고치지 않고 따로 추가한다.
+// 규칙 채점으로 남은 시도(pendingRegrade)에만 붙는다. 한 시도에 여러 개가 있으면 가장 먼저 쓴 것을 쓴다.
+export const zRegrade = z.object({
+  schema: z.literal(SCHEMA),
+  id: z.string().min(1),
+  at: z.string(),
+  device: z.string(),
+  attemptId: z.string(),
+  verdict: zVerdict,
+  skills: z.array(zSkillResult),
+  /** ai: AI가 다시 채점했다. rule: AI의 답을 쓸 수 없어 규칙 채점을 그대로 둔다. */
+  gradedBy: z.enum(['ai', 'rule'])
+})
+export type Regrade = z.infer<typeof zRegrade>
+
 export interface Chapter {
   id: number
   stage: string

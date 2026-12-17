@@ -1,6 +1,6 @@
 // 짝 대조 (GUIDE 3장 처방 규칙, 6장).
 // 같은 기술에서 세 번 틀리면 설명을 반복하지 않고, 한 군데만 다른 문장 묶음에서 맞는 모양을 고르게 한다.
-// AI가 붙기 전(개발 4단계 전)에는 규칙으로 만들 수 있는 기술만 낸다.
+// 규칙으로 만들 수 있는 기술은 여기서 만들고, 나머지는 AI가 만든다(ai-check.ts의 acceptContrast가 확인한다).
 
 import { edForm, IRREGULAR_PAST, sForm } from './morph'
 import { grammarOk } from './progress'
@@ -8,6 +8,13 @@ import type { Attempt, SkillId } from './types'
 
 /** 회차 안에서 같은 기술을 이만큼 틀리면 짝 대조로 넘어간다 */
 export const CONTRAST_AFTER = 3
+/** 빈칸에 아무것도 넣지 않는다는 보기 */
+export const CONTRAST_NONE = '(없음)'
+
+/** 빈칸을 채운 문장 */
+export function fillBlank(text: string, option: string): string {
+  return text.replace('___', option === CONTRAST_NONE ? '' : option).replace(/\s+/g, ' ').replace(/ ([.,!?])/g, '$1').trim()
+}
 
 export interface ContrastItem {
   id: string
@@ -170,9 +177,14 @@ export function makeContrast(skill: SkillId, seed: number): ContrastItem[] {
 
 /**
  * 이 회차에서 짝 대조로 넘어갈 기술. 없으면 null.
- * 조립에서 같은 기술을 세 번 틀렸고, 규칙으로 문제를 만들 수 있고, 이 회차에 아직 하지 않은 기술이다.
+ * 조립에서 같은 기술을 세 번 틀렸고, 문제를 만들 수 있고, 이 회차에 아직 하지 않은 기술이다.
  */
-export function skillNeedingContrast(sessionAttempts: Attempt[], done: ReadonlySet<SkillId>): SkillId | null {
+export function skillNeedingContrast(
+  sessionAttempts: Attempt[],
+  done: ReadonlySet<SkillId>,
+  /** 규칙으로 못 만드는 기술도 낼 수 있는가 (AI를 쓸 수 있는가) */
+  anySkill = false
+): SkillId | null {
   const misses = new Map<SkillId, number>()
   for (const a of sessionAttempts) {
     if (a.mode !== 'build' || grammarOk(a)) continue
@@ -181,7 +193,8 @@ export function skillNeedingContrast(sessionAttempts: Attempt[], done: ReadonlyS
   let pick: SkillId | null = null
   let most = 0
   for (const [id, n] of misses) {
-    if (n < CONTRAST_AFTER || done.has(id) || !canContrast(id)) continue
+    if (n < CONTRAST_AFTER || done.has(id)) continue
+    if (!canContrast(id) && (!anySkill || id === 'spelling' || id === 'vocab')) continue
     if (n > most) {
       pick = id
       most = n

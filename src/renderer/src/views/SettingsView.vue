@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { data, device, logOut, setDevice, user } from '../state'
+import { onMounted, ref } from 'vue'
+import { MODELS, type AiFailure, type AiUsage, type ModelId } from '../../../ai/schemas'
+import { ai, aiUsage, clearAiKey, setAiKey, setAiModel } from '../ai'
+import { data, device, logOut, regradePending, setDevice, user } from '../state'
 
 const name = ref(device.value)
 const saved = ref(false)
@@ -10,6 +12,54 @@ function saveName(): void {
   setDevice(name.value)
   saved.value = true
 }
+
+// ── AI ───────────────────────────────────────────────────
+// 키는 메인 프로세스로 한 번 넘기고 화면에는 남기지 않는다. 다시 읽을 수 없고, 있는지만 안다.
+
+const KEY_ERROR: Record<AiFailure, string> = {
+  auth: '키가 맞지 않는다. Console에서 만든 키를 통째로 붙여 넣었는지 확인한다.',
+  rate: '지금은 요청이 많아 확인하지 못했다. 잠시 뒤에 다시 한다.',
+  offline: '인터넷에 연결되지 않았다.',
+  'no-key': '키가 없다.',
+  refusal: '키를 확인하지 못했다.',
+  'bad-output': '키를 확인하지 못했다.',
+  error: '키를 저장하지 못했다. 이 키로 고른 모델을 쓸 수 있는지 확인한다.'
+}
+const PROBLEM: Partial<Record<AiFailure, string>> = {
+  auth: '마지막 호출에서 키가 거절됐다. 키를 다시 넣는다.',
+  rate: '마지막 호출이 사용 한도에 걸렸다. Console에서 한도를 확인한다.',
+  offline: '마지막 호출 때 Claude에 연결되지 않았다. 그동안의 답은 규칙으로 채점했고, 연결되면 다시 채점한다.'
+}
+
+const key = ref('')
+const keyError = ref('')
+const busy = ref(false)
+const usage = ref<AiUsage | null>(null)
+
+async function saveKey(): Promise<void> {
+  if (!key.value.trim() || busy.value) return
+  busy.value = true
+  keyError.value = ''
+  const failed = await setAiKey(key.value)
+  key.value = ''
+  busy.value = false
+  if (failed) keyError.value = KEY_ERROR[failed]
+  else void regradePending()
+}
+
+async function removeKey(): Promise<void> {
+  await clearAiKey()
+}
+
+function pickModel(e: Event): void {
+  void setAiModel((e.target as HTMLSelectElement).value as ModelId)
+}
+
+const waiting = (): number => data.attempts.filter((a) => a.pendingRegrade && a.mode === 'build' && !a.overridden).length
+
+onMounted(async () => {
+  usage.value = await aiUsage().catch(() => null)
+})
 </script>
 
 <template>
@@ -33,6 +83,57 @@ function saveName(): void {
       </label>
       <p class="muted small">기록에 어느 노트북에서 했는지 남긴다. 앞으로 하는 기록부터 적용된다.</p>
       <button class="ghost" @click="saveName">{{ saved ? '저장했다' : '저장' }}</button>
+    </div>
+
+    <div class="card">
+      <p class="label">AI 채점 (Claude API)</p>
+      <p v-if="ai.hasKey">이 기기에 API 키가 저장돼 있다.</p>
+      <p v-else>API 키가 없다. 지금은 기준 정답과 낱말을 맞춰 보는 규칙 채점만 한다.</p>
+      <p v-if="ai.hasKey && ai.problem && PROBLEM[ai.problem]" class="notice warn small">{{ PROBLEM[ai.problem] }}</p>
+      <p v-if="ai.hasKey && waiting() > 0" class="muted small">나중에 채점하기로 한 답이 {{ waiting() }}개 있다. 연결되면 다시 채점한다.</p>
+
+      <p v-if="!ai.canEncrypt" class="notice bad">이 기기에서는 키를 암호화해 둘 수 없어 저장하지 않는다.</p>
+      <template v-else>
+        <label class="field">
+          <span class="label">{{ ai.hasKey ? '키 바꾸기' : 'API 키' }}</span>
+          <input
+            v-model="key"
+            type="password"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="sk-ant-…"
+            @keydown.enter.stop="saveKey"
+          />
+        </label>
+        <p class="muted small">
+          Claude Console에서 만든 키를 넣는다. 키는 암호화해 이 기기에만 두고, 서버에 올리거나 화면에 다시 보여주지 않는다. Claude
+          구독과 API 요금은 따로다. Console에서 사용 한도를 걸어 둔다.
+        </p>
+        <div class="actions">
+          <button class="ghost" :disabled="busy || !key.trim()" @click="saveKey">{{ busy ? '확인하는 중…' : '키 저장' }}</button>
+          <button v-if="ai.hasKey" class="ghost" @click="removeKey">키 지우기</button>
+        </div>
+        <p v-if="keyError" class="notice bad">{{ keyError }}</p>
+      </template>
+
+      <label class="field">
+        <span class="label">모델</span>
+        <select :value="ai.model" @change="pickModel">
+          <option v-for="m in MODELS" :key="m.id" :value="m.id">
+            {{ m.label }} · 100만 토큰당 입력 ${{ m.input }} / 출력 ${{ m.output }}
+          </option>
+        </select>
+      </label>
+
+      <template v-if="usage">
+        <p class="label">이번 달 사용량 (이 기기)</p>
+        <p v-if="usage.calls === 0" class="muted">아직 호출이 없다.</p>
+        <p v-else>
+          호출 {{ usage.calls }}번 · 입력 {{ usage.inputTokens.toLocaleString() }} 토큰 · 출력
+          {{ usage.outputTokens.toLocaleString() }} 토큰 · 약 ${{ usage.dollars.toFixed(2) }}
+        </p>
+        <p class="muted small">금액은 토큰 수에 위 가격을 곱한 어림이다. 실제 청구액은 Console에서 본다.</p>
+      </template>
     </div>
   </section>
 </template>

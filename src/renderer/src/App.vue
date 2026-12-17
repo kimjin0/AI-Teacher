@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { refreshAi } from './ai'
 import { onMounted, ref, watch } from 'vue'
 import { data, device, start, user } from './state'
 import LoginView from './views/LoginView.vue'
@@ -11,7 +12,11 @@ import TodayView from './views/TodayView.vue'
 type View = 'today' | 'session' | 'map' | 'sentences' | 'settings'
 const view = ref<View>('today')
 
-onMounted(start)
+// AI를 쓸 수 있는지 먼저 알아 둔다. 기록이 열리면 밀린 채점을 다시 하기 때문이다.
+onMounted(async () => {
+  await refreshAi().catch(() => undefined)
+  start()
+})
 // 로그아웃하면 첫 화면으로 돌아간다.
 watch(user, (u) => {
   if (!u) view.value = 'today'

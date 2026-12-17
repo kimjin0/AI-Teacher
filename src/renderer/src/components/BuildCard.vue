@@ -1,11 +1,14 @@
 <script setup lang="ts">
 // 조립 한 문장. 뼈대(주어 + 동사) → 전체 문장 → 확신도 → (틀리면 원인 짚기) → 채점·설명.
+// 기준 정답과 같으면 AI를 부르지 않는다. 다르면 AI가 채점하고, 안 되면 규칙 채점으로 내려간다.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { skillInfo } from '../../../core/curriculum'
 import { CAUSE_LABEL, causeOf, type Cause } from '../../../core/goals'
-import { gradeByRule, skeletonMatches, type RuleGrade } from '../../../core/grade-rule'
+import { fromRule, type Graded } from '../../../core/ai-check'
+import { gradeByRule, skeletonMatches } from '../../../core/grade-rule'
+import { sameAnswer } from '../../../core/text'
 import type { PlanItem } from '../../../core/plan'
 import { SCHEMA, type Attempt, type Confidence } from '../../../core/types'
+import { aiAvailable, aiGrade } from '../ai'
 import { fromInput, isComposing } from '../keys'
 import { speak } from '../speech'
 import { acceptAnswer, deviceName, saveAttempt } from '../state'
@@ -13,7 +16,7 @@ import { acceptAnswer, deviceName, saveAttempt } from '../state'
 const props = defineProps<{ item: PlanItem; chapter: number; sessionId: string }>()
 const emit = defineEmits<{ next: [] }>()
 
-type Step = 'skeleton' | 'full' | 'confidence' | 'cause' | 'result'
+type Step = 'skeleton' | 'full' | 'confidence' | 'grading' | 'cause' | 'result'
 type SelfCause = Cause | 'unknown'
 
 const CONFIDENCE: { key: string; value: Confidence; label: string }[] = [
@@ -34,7 +37,9 @@ const CAUSE_IS: Record<Cause, string> = { word: '단어다', order: '순서다',
 const step = ref<Step>('skeleton')
 const skeleton = ref('')
 const full = ref('')
-const grade = ref<RuleGrade | null>(null)
+const grade = ref<Graded | null>(null)
+/** 뒤에서 돌고 있는 채점. 확신도를 받는 동안 끝나 있는 것이 보통이다. */
+let grading: Promise<Graded> | null = null
 const confidence = ref<Confidence | null>(null)
 const selfCause = ref<SelfCause | null>(null)
 const attemptId = ref('')
@@ -49,7 +54,8 @@ let stepAt = 0
 
 const sentence = computed(() => props.item.sentence)
 const skeletonOk = computed(() => skeletonMatches(sentence.value, skeleton.value))
-const main = computed(() => (grade.value?.mainSkill ? skillInfo(grade.value.mainSkill) : null))
+/** 바른 답이 기준 정답과 다른 문장인가 (다른 표현을 받아들였거나, 내 답을 가장 적게 고쳤다) */
+const differs = computed(() => grade.value !== null && !sameAnswer(grade.value.corrected, sentence.value.en))
 const actual = computed(() => (grade.value?.mainSkill ? causeOf(grade.value.mainSkill) : null))
 const otherFixes = computed(() => {
   const g = grade.value
@@ -58,7 +64,7 @@ const otherFixes = computed(() => {
 })
 const heading = computed(() => {
   if (accepted.value) return '맞은 것으로 기록했다'
-  if (grade.value?.verdict === 'correct') return '맞았다'
+  if (grade.value?.verdict === 'correct') return grade.value.alternative ? '맞았다. 다른 표현도 된다' : '맞았다'
   if (grade.value?.verdict === 'near') return '문법은 맞았다'
   return '다시 보자'
 })
@@ -77,7 +83,13 @@ function toFull(): void {
 
 function submit(): void {
   if (!full.value.trim()) return
-  grade.value = gradeByRule(sentence.value, full.value)
+  const answer = full.value
+  const rule = fromRule(sentence.value, gradeByRule(sentence.value, answer))
+  // 기준 정답과 같으면 여기서 끝난다. 다르면 AI에게 묻고, 답이 없으면 규칙 채점을 쓴다.
+  grading =
+    rule.gradedBy === 'exact' || !aiAvailable()
+      ? Promise.resolve(rule)
+      : aiGrade(sentence.value, props.chapter, answer).then((r) => r.grade ?? rule)
   answeredMs = Math.round(performance.now() - shownAt)
   fullInput.value?.blur()
   // 채점을 보여주기 전에 확신도를 먼저 받는다.
@@ -115,16 +127,19 @@ async function record(): Promise<void> {
     go('result')
   } catch (err) {
     error.value = `기록을 저장하지 못했다. ${err instanceof Error ? err.message : String(err)}`
+    if (step.value === 'grading') go('confidence')
   } finally {
     busy.value = false
   }
 }
 
-function pickConfidence(value: Confidence): void {
-  if (step.value !== 'confidence') return
+async function pickConfidence(value: Confidence): Promise<void> {
+  if (step.value !== 'confidence' || !grading) return
   confidence.value = value
+  go('grading')
+  grade.value = await grading
   // 틀린 답이면 설명을 보기 전에 어디서 틀렸는지 먼저 짚는다. 철자만 틀린 답은 묻지 않는다.
-  if (grade.value?.verdict === 'wrong') go('cause')
+  if (grade.value.verdict === 'wrong') go('cause')
   else void record()
 }
 
@@ -157,7 +172,7 @@ function onKey(e: KeyboardEvent): void {
   if (performance.now() - stepAt < 150) return
   if (step.value === 'confidence') {
     const hit = CONFIDENCE.find((c) => c.key === e.key)
-    if (hit) pickConfidence(hit.value)
+    if (hit) void pickConfidence(hit.value)
   } else if (step.value === 'cause') {
     const hit = CAUSES.find((c) => c.key === e.key)
     if (hit) pickCause(hit.value)
@@ -225,6 +240,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       </div>
     </template>
 
+    <template v-else-if="step === 'grading'">
+      <p class="mine en">{{ full }}</p>
+      <p class="muted">채점하는 중…</p>
+    </template>
+
     <template v-else-if="step === 'cause'">
       <p class="mine en">{{ full }}</p>
       <p class="verdict wrong">틀린 곳이 있다</p>
@@ -251,6 +271,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <span v-for="(m, i) in grade.expectedMarks" :key="i" :class="{ fix: m.bad }">{{ m.text }}</span>
           <button class="ghost small" @click="speak(sentence.en)">듣기 <kbd>L</kbd></button>
         </dd>
+        <template v-if="differs">
+          <dt>기준 정답</dt>
+          <dd class="en">{{ sentence.en }}</dd>
+        </template>
         <template v-if="!skeletonOk">
           <dt>뼈대</dt>
           <dd class="en">
@@ -259,7 +283,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <span class="fix">{{ sentence.subject }} {{ sentence.verb }}</span>
           </dd>
         </template>
-        <template v-if="main && grade.verdict === 'wrong' && !accepted">
+        <template v-if="grade.verdict === 'wrong' && !accepted">
           <template v-if="selfCause && actual">
             <dt>원인</dt>
             <dd>
@@ -268,11 +292,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
               <template v-else>{{ CAUSE_SAID[selfCause] }} 짚었지만 {{ CAUSE_IS[actual] }}.</template>
             </dd>
           </template>
-          <dt>왜</dt>
-          <dd>{{ main.why }}</dd>
-          <template v-if="main.example">
+          <template v-if="grade.why">
+            <dt>왜</dt>
+            <dd>{{ grade.why }}</dd>
+          </template>
+          <template v-if="grade.example">
             <dt>예문</dt>
-            <dd class="en">{{ main.example }}</dd>
+            <dd class="en">{{ grade.example }}</dd>
           </template>
         </template>
       </dl>
@@ -291,8 +317,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <button class="primary" @click="emit('next')">다음 <kbd>Enter</kbd></button>
         <button v-if="grade.verdict !== 'correct' && !accepted" class="ghost" @click="accept">내 답도 맞다</button>
       </div>
-      <p v-if="grade.verdict === 'wrong' && !accepted" class="muted small">
-        지금은 기준 정답과 낱말을 맞춰 보는 채점이다. 뜻과 문법이 맞는 다른 표현이면 "내 답도 맞다"를 누른다.
+      <p v-if="grade.gradedBy === 'rule' && !accepted" class="muted small">
+        AI 채점을 쓰지 못해 기준 정답과 낱말을 맞춰 보았다. 연결되면 다시 채점한다. 뜻과 문법이 맞는 다른 표현이면 "내 답도 맞다"를 누른다.
       </p>
     </template>
 

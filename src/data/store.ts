@@ -1,10 +1,10 @@
 // 저장 계층. 화면과 core는 이 인터페이스만 안다.
 // 구현은 Firestore(firestore-store.ts)다. 개발 1단계의 로컬 파일 기록은 migrate.ts가 Firestore로 옮긴다.
 
-import type { Attempt, Override, Sentence, Session } from '../core/types'
+import type { Attempt, Override, Regrade, Sentence, Session } from '../core/types'
 
 export interface Records {
-  /** 시도 기록. "내 답도 맞다" 표시가 반영돼 있다. */
+  /** 시도 기록. 다시 채점한 결과와 "내 답도 맞다" 표시가 반영돼 있다. */
   attempts: Attempt[]
   sessions: Session[]
   /** 앱에서 추가된 문장 (AI가 만든 것). 첫 데이터 117문장은 코드와 함께 온다. */
@@ -26,6 +26,8 @@ export interface Store {
   addSentence(sentence: Sentence): Promise<void>
   /** "내 답도 맞다". 시도 문서를 고치지 않고 표시를 추가한다. */
   addOverride(override: Override): Promise<void>
+  /** 나중에 다시 채점한 결과. 시도 문서를 고치지 않고 따로 추가한다. */
+  addRegrade(regrade: Regrade): Promise<void>
 }
 
 interface Schema<T> {
@@ -46,4 +48,18 @@ export function applyOverrides(attempts: Attempt[], overrides: Override[]): Atte
   if (overrides.length === 0) return attempts
   const flipped = new Set(overrides.map((o) => o.attemptId))
   return attempts.map((a) => (flipped.has(a.id) && !a.overridden ? { ...a, overridden: true } : a))
+}
+
+/** 다시 채점한 결과를 시도에 입힌다. 규칙 채점으로 남은 시도에만, 가장 먼저 쓴 것 하나만 쓴다. */
+export function applyRegrades(attempts: Attempt[], regrades: Regrade[]): Attempt[] {
+  if (regrades.length === 0) return attempts
+  const first = new Map<string, Regrade>()
+  for (const r of regrades) {
+    const had = first.get(r.attemptId)
+    if (!had || r.at < had.at || (r.at === had.at && r.id < had.id)) first.set(r.attemptId, r)
+  }
+  return attempts.map((a) => {
+    const r = a.pendingRegrade ? first.get(a.id) : undefined
+    return r ? { ...a, verdict: r.verdict, skills: r.skills, gradedBy: r.gradedBy, pendingRegrade: false } : a
+  })
 }

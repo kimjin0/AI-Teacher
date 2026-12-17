@@ -142,6 +142,8 @@ export interface WordLimit {
  * 문장 길이 상한. 시작값에서 출발해 회차마다 올리거나 내린다.
  * 시도 기록이 없는 회차(앱 이전의 기록)는 건너뛴다. 시작값에 이미 반영돼 있다.
  * longest는 지금 낼 수 있는 가장 긴 문장의 단어 수다. 없는 길이까지 올리지 않는다.
+ * 그 길이에서 한 회차만 길이를 올린다. 더 짧은 길이에서 한 회차는 지금 길이를 해냈다는 근거가 아니다.
+ * (상한이 나중에 풀려도 지난 회차들 때문에 한꺼번에 여러 단어가 오르지 않는다.)
  */
 export function wordLimit(sessions: Session[], attempts: Attempt[], start: Start, longest = WORD_LIMIT_MAX): WordLimit {
   const top = Math.max(start.wordLimit, Math.min(WORD_LIMIT_MAX, longest))
@@ -152,7 +154,7 @@ export function wordLimit(sessions: Session[], attempts: Attempt[], start: Start
     if (builds.length === 0) continue
     const ok = builds.filter(grammarOk).length
     let change = 0
-    if (builds.length >= 10 && ok / builds.length >= LENGTH_UP_AT / 10) change = 1
+    if (builds.length >= 10 && ok / builds.length >= LENGTH_UP_AT / 10 && s.wordLimit >= limit) change = 1
     else if (builds.filter(multiFail).length >= LENGTH_DOWN_AT) change = -1
     const next = Math.min(top, Math.max(WORD_LIMIT_MIN, limit + change))
     lastChange = next - limit

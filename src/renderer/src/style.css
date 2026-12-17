@@ -792,3 +792,17 @@ h1 {
     animation-timing-function: steps(3);
   }
 }
+
+/* AI */
+.review {
+  line-height: 1.7;
+}
+
+.settings select {
+  font: inherit;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}

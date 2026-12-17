@@ -1,20 +1,22 @@
 <script setup lang="ts">
 // 회차 하나 (GUIDE 6장).
-// 시작(오늘 할 것 · 예측) → 조립 10문장(도중에 짝 대조가 끼어들 수 있다) → 말하기 → 끝.
+// 준비(모자란 문장을 AI가 만든다) → 시작(오늘 할 것 · 예측) → 조립 10문장(도중에 짝 대조가 끼어들 수 있다) → 말하기 → 끝.
+// AI를 쓸 수 없으면 있는 문장과 규칙으로 만든 짝 대조만으로 끝까지 간다.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { makeContrast, skillNeedingContrast, type ContrastItem } from '../../../core/contrast'
+import { canContrast, makeContrast, skillNeedingContrast, type ContrastItem } from '../../../core/contrast'
 import { chapterOf, skillInfo } from '../../../core/curriculum'
 import { gateLine, nextUpLine, selfCauseScore, todayFocus } from '../../../core/goals'
-import { planSession, type PlanItem } from '../../../core/plan'
+import { generationNeeds, planSession, type PlanItem } from '../../../core/plan'
 import { grammarOk } from '../../../core/progress'
 import { judgeSkills, needsWork, STATE_LABEL } from '../../../core/skills'
 import { SCHEMA, SKILL_IDS, type Session, type SkillId } from '../../../core/types'
 import BuildCard from '../components/BuildCard.vue'
 import ContrastCard from '../components/ContrastCard.vue'
 import SpeakCard from '../components/SpeakCard.vue'
+import { aiAvailable, aiContrast, aiGenerate, aiReview } from '../ai'
 import { fromInput, isComposing } from '../keys'
 import { stopSpeaking } from '../speech'
-import { data, deviceName, limit, progress, reports, saveSession } from '../state'
+import { data, deviceName, limit, progress, regradePending, reports, saveSentence, saveSession } from '../state'
 
 const emit = defineEmits<{ close: [] }>()
 
@@ -27,25 +29,48 @@ const before = judgeSkills(data.attempts)
 const wasWaiting = progress.value.waiting
 const focus = todayFocus(reports.value)
 
-const plan = planSession({
-  sentences: data.sentences,
-  attempts: data.attempts,
-  reports: reports.value,
-  chapter,
-  wordLimit: wordLimitAtStart,
-  seed: Date.now()
-})
-const items: PlanItem[] = plan.items
-const slots = {
-  urgent: items.filter((i) => i.slot === 'urgent').length,
-  chapter: items.filter((i) => i.slot === 'chapter').length,
-  recheck: items.filter((i) => i.slot === 'recheck').length
-}
-const recheckSkill = items.find((i) => i.slot === 'recheck')?.target ?? null
+const items = ref<PlanItem[]>([])
+const slots = computed(() => ({
+  urgent: items.value.filter((i) => i.slot === 'urgent').length,
+  chapter: items.value.filter((i) => i.slot === 'chapter').length,
+  recheck: items.value.filter((i) => i.slot === 'recheck').length
+}))
+const recheckSkill = computed(() => items.value.find((i) => i.slot === 'recheck')?.target ?? null)
 
-type Phase = 'intro' | 'build' | 'contrast' | 'speak' | 'end'
-const phase = ref<Phase>(items.length ? 'intro' : 'end')
+type Phase = 'prepare' | 'intro' | 'build' | 'making' | 'contrast' | 'speak' | 'end'
+const phase = ref<Phase>('prepare')
 const index = ref(0)
+/** 이번 회차를 위해 AI가 새로 만든 문장 수 */
+const made = ref(0)
+const generating = ref(false)
+let skipGenerating: (() => void) | null = null
+/** 회차 총평. undefined: 쓰는 중, null: 없음 */
+const review = ref<string | null | undefined>(null)
+
+/** 낼 문장을 정한다. 급한 기술에 낼 새 문장이 모자라면 먼저 AI에게 만들게 한다. */
+async function prepare(): Promise<void> {
+  const base = { attempts: data.attempts, reports: reports.value, chapter, wordLimit: wordLimitAtStart }
+  const needs = aiAvailable() ? generationNeeds({ ...base, sentences: data.sentences }) : []
+  if (needs.length) {
+    generating.value = true
+    const work = (async () => {
+      for (const need of needs) {
+        const { accepted } = await aiGenerate({ ...need, chapter, wordLimit: wordLimitAtStart, sentences: data.sentences })
+        // 확인을 통과한 문장은 저장해 두고 다음에도 쓴다.
+        for (const s of accepted) {
+          await saveSentence(s)
+          made.value++
+        }
+      }
+    })().catch(() => undefined)
+    // 기다리지 않고 건너뛸 수 있다. 그 사이 만들어진 문장은 다음 회차에 쓴다.
+    await Promise.race([work, new Promise<void>((resolve) => (skipGenerating = resolve))])
+    generating.value = false
+  }
+  items.value = planSession({ ...base, sentences: data.sentences, seed: Date.now() }).items
+  phase.value = items.value.length ? 'intro' : 'end'
+  void nextTick(() => predictInput.value?.focus())
+}
 const predicted = ref('')
 const predictInput = ref<HTMLInputElement>()
 const saveError = ref('')
@@ -67,7 +92,7 @@ const contrast = computed(() => score('contrast'))
 const causes = computed(() => selfCauseScore(mine.value))
 const predictedNumber = computed(() => {
   const n = Number(predicted.value)
-  return predicted.value.trim() !== '' && Number.isInteger(n) && n >= 0 && n <= items.length ? n : null
+  return predicted.value.trim() !== '' && Number.isInteger(n) && n >= 0 && n <= items.value.length ? n : null
 })
 
 const changes = computed(() => {
@@ -117,10 +142,47 @@ async function finish(): Promise<void> {
     saveError.value = err instanceof Error ? err.message : String(err)
   }
   phase.value = 'end'
+  void writeReview()
+  void regradePending()
+}
+
+/** 총평에 넘길 사실. AI는 여기 있는 것만 말할 수 있다. */
+function reviewFacts(): string[] {
+  const builds = mine.value.filter((a) => a.mode === 'build')
+  const facts = [
+    `${chapter}장 ${chapterOf(chapter).title}. 문장 길이는 ${wordLimitAtStart}단어까지.`,
+    `조립: ${build.value.total}문장 중 ${build.value.ok}문장을 맞혔다.`,
+    `말하기: ${speak.value.total}문장 중 ${speak.value.ok}문장이 3초 안에 나왔다.`
+  ]
+  if (predictedNumber.value !== null) facts.push(`시작할 때 조립 ${predictedNumber.value}문장을 맞힐 것이라고 예측했다.`)
+  for (const f of focus) facts.push(`오늘 겨냥한 기술: ${f.label} (${f.state})`)
+
+  const misses = new Map<SkillId, number>()
+  for (const a of builds) {
+    if (grammarOk(a)) continue
+    for (const s of a.skills) if (!s.ok) misses.set(s.id, (misses.get(s.id) ?? 0) + 1)
+  }
+  for (const [id, n] of misses) facts.push(`틀린 기술: ${skillInfo(id).label} ${n}번`)
+  for (const a of builds.filter((x) => !grammarOk(x)).slice(0, 5)) {
+    const s = data.sentences.find((x) => x.id === a.sentenceId)
+    if (s) facts.push(`틀린 답: "${a.answer}" / 바른 답: "${s.en}"`)
+  }
+  const sureWrong = builds.filter((a) => a.confidence === 'sure' && !grammarOk(a)).length
+  if (sureWrong) facts.push(`확실하다고 했는데 틀린 답이 ${sureWrong}번 있었다.`)
+  if (contrast.value.total) facts.push(`짝 대조: ${contrast.value.total}문제 중 ${contrast.value.ok}문제를 맞혔다.`)
+  for (const c of changes.value) facts.push(`기술 상태 변화: ${c.label} ${c.from} → ${c.to}`)
+  if (causes.value.total) facts.push(`틀린 원인을 ${causes.value.total}번 중 ${causes.value.hit}번 맞게 짚었다.`)
+  return facts
+}
+
+async function writeReview(): Promise<void> {
+  if (!aiAvailable() || build.value.total === 0) return
+  review.value = undefined
+  review.value = await aiReview(reviewFacts())
 }
 
 function advance(): void {
-  if (index.value + 1 < items.length) {
+  if (index.value + 1 < items.value.length) {
     index.value++
     phase.value = 'build'
     return
@@ -129,16 +191,27 @@ function advance(): void {
   phase.value = 'speak'
 }
 
-function nextBuild(): void {
+async function nextBuild(): Promise<void> {
   // 같은 기술에서 세 번 틀렸으면 남은 문장을 멈추고 짝 대조를 끼워 넣는다.
-  const skill = skillNeedingContrast(mine.value, contrastDone)
+  const skill = skillNeedingContrast(mine.value, contrastDone, aiAvailable())
   if (skill) {
     contrastDone.add(skill)
-    contrastSkill.value = skill
-    contrastItems.value = makeContrast(skill, Date.now())
-    contrastIndex.value = 0
-    phase.value = 'contrast'
-    return
+    let made = makeContrast(skill, Date.now())
+    if (!canContrast(skill)) {
+      // 규칙으로 만들 수 없는 기술은 AI가 만든다. 못 만들면 짝 대조 없이 이어 간다.
+      phase.value = 'making'
+      const misses = mine.value
+        .filter((a) => a.mode === 'build' && a.skills.some((s) => s.id === skill && !s.ok))
+        .map((a) => ({ answer: a.answer, expected: data.sentences.find((s) => s.id === a.sentenceId)?.en ?? '' }))
+      made = await aiContrast({ chapter, skill, misses })
+    }
+    if (made.length) {
+      contrastSkill.value = skill
+      contrastItems.value = made
+      contrastIndex.value = 0
+      phase.value = 'contrast'
+      return
+    }
   }
   advance()
 }
@@ -152,7 +225,7 @@ function nextContrast(): void {
 }
 
 function nextSpeak(): void {
-  if (index.value + 1 < items.length) index.value++
+  if (index.value + 1 < items.value.length) index.value++
   else void finish()
 }
 
@@ -170,7 +243,7 @@ function onKey(e: KeyboardEvent): void {
 }
 onMounted(() => {
   window.addEventListener('keydown', onKey)
-  void nextTick(() => predictInput.value?.focus())
+  void prepare()
 })
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -192,7 +265,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <span v-for="(_, i) in items" :key="i" :class="{ done: i < index, now: i === index }" />
     </div>
 
-    <div v-if="phase === 'intro'" class="intro">
+    <div v-if="phase === 'prepare'" class="card">
+      <template v-if="generating">
+        <p class="line">새 문장을 만드는 중…</p>
+        <p class="muted small">오늘 할 기술에 낼 새 문장이 모자라 AI가 만들고 있다. 만든 문장은 저장해 두고 다시 쓴다.</p>
+        <button class="ghost" @click="skipGenerating?.()">있는 문장으로 시작</button>
+      </template>
+      <p v-else class="muted">회차를 준비하는 중…</p>
+    </div>
+
+    <div v-else-if="phase === 'making'" class="card">
+      <p class="line">짝 대조를 만드는 중…</p>
+    </div>
+
+    <div v-else-if="phase === 'intro'" class="intro">
       <div class="card">
         <p class="label">오늘 할 것</p>
         <template v-if="focus.length">
@@ -207,6 +293,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <li v-if="slots.chapter">{{ chapter }}장 {{ slots.chapter }}문장</li>
           <li v-if="slots.recheck && recheckSkill">"안다" 확인 {{ slots.recheck }}문장 ({{ skillInfo(recheckSkill).label }})</li>
           <li>{{ wordLimitAtStart }}단어까지</li>
+          <li v-if="made">새 문장 {{ made }}개를 만들었다</li>
         </ul>
         <p class="muted small">이번 한국어에는 꾸미는 말(who, that)이 없다. 주어 + 동사를 먼저 쓴다.</p>
       </div>
@@ -281,6 +368,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <p class="big">{{ speak.ok }}<span> / {{ speak.total }}</span></p>
           <p v-if="contrast.total" class="muted small">짝 대조 {{ contrast.ok }} / {{ contrast.total }}</p>
         </div>
+      </div>
+
+      <div v-if="review !== null" class="card">
+        <p class="label">총평</p>
+        <p v-if="review === undefined" class="muted">쓰는 중…</p>
+        <p v-else class="review">{{ review }}</p>
       </div>
 
       <div v-if="passedChapter" class="card pass">

@@ -12,9 +12,11 @@
     "test": "vitest run",
     "seed": "tsx scripts/tag-sentences.ts",
     "dist": "npm run build && electron-builder --mac",
-    "dist:win": "npm run build && electron-builder --win"
+    "dist:win": "npm run build && electron-builder --win",
+    "eval:grade": "tsx scripts/eval-grade.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
