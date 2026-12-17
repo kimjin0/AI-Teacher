@@ -77,7 +77,7 @@
       "goal": "who · which · that으로 꾸민다",
       "builds": "the man who lives next door",
       "skills": ["rel-who-that", "rel-verb-agree"],
-      "allowed": "1~7장의 문형 + 관계대명사절(who · that · which)",
+      "allowed": "1~7장의 문형 + 관계대명사절(who · that · which). 완료형·조동사·접속사로 이은 문장은 쓰지 않는다",
       "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
     },
     {
@@ -86,8 +86,8 @@
       "title": "현재완료",
       "goal": "have + p.p.와 과거를 가른다",
       "builds": "I have finished vs I finished",
-      "skills": [],
-      "allowed": "1~8장의 문형 + 현재완료",
+      "skills": ["perfect-form", "perfect-vs-past", "for-since"],
+      "allowed": "1~8장의 문형 + 현재완료(have / has + 과거분사, for · since). 조동사·접속사로 이은 문장·부정문은 쓰지 않는다",
       "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
     },
     {
@@ -96,8 +96,8 @@
       "title": "조동사 뉘앙스",
       "goal": "can · should · have to를 뜻에 맞게 쓴다",
       "builds": "You don't have to go",
-      "skills": [],
-      "allowed": "1~9장의 문형 + 조동사",
+      "skills": ["modal-base", "modal-choice", "dont-have-to"],
+      "allowed": "1~9장의 문형 + 조동사(can · should · must · have to)와 그 부정문(don't have to, must not, cannot). 접속사로 이은 문장은 쓰지 않는다",
       "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
     },
     {
@@ -106,8 +106,8 @@
       "title": "접속사",
       "goal": "문장 두 개를 잇는다",
       "builds": "because · although · if · when",
-      "skills": [],
-      "allowed": "1~10장의 문형 + 접속사",
+      "skills": ["conj-choice", "conj-clause", "if-when-present"],
+      "allowed": "1~10장의 문형 + 접속사(because · although · if · when)로 이은 두 절",
       "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
     },
     {
@@ -116,8 +116,8 @@
       "title": "연어",
       "goal": "통째로 외운 짝을 쓴다",
       "builds": "good at · do a favor · take care of",
-      "skills": [],
-      "allowed": "1~11장의 문형 + 연어",
+      "skills": ["collocation-prep", "collocation-verb"],
+      "allowed": "1~11장의 문형 + 연어(good at · do a favor · take care of). 굳은 부탁 표현에 한해 의문문(Can you ...?)을 쓴다",
       "pass": { "build": 8, "speak": 8, "outOf": 10, "consecutiveSessions": 2 }
     }
   ],
@@ -147,6 +147,17 @@
     { "id": "participle-ed", "label": "당한 것은 과거분사로 꾸미기", "chapter": 7, "why": "명사가 당한 일로 꾸밀 때는 명사 바로 뒤에 과거분사를 쓴다. 이 낱말은 진짜 동사가 아니라서 문장의 동사는 따로 있어야 한다.", "example": "The letter written by her is long." },
     { "id": "rel-who-that", "label": "사람은 who, 사물은 that · which", "chapter": 8, "why": "명사를 문장으로 꾸밀 때 사람 뒤에는 who, 사물 뒤에는 that이나 which를 쓴다. 꾸미는 절은 명사 바로 뒤에 온다.", "example": "The woman who lives here is a doctor." },
     { "id": "rel-verb-agree", "label": "관계절 안의 동사를 꾸밈받는 말에 맞추기", "chapter": 8, "why": "who나 that 뒤의 동사는 앞에서 꾸밈받는 명사를 따라간다. 그 명사가 하나면 -s를 붙이고 여럿이면 붙이지 않는다.", "example": "The people who live here are kind." },
+    { "id": "perfect-form", "label": "have / has + 과거분사 만들기", "chapter": 9, "why": "지금까지 이어지거나 방금 끝난 일은 have나 has 뒤에 과거분사를 쓴다. 주어가 하나면 has다.", "example": "She has finished her homework." },
+    { "id": "perfect-vs-past", "label": "과거와 현재완료 가르기", "chapter": 9, "why": "어제, 지난주, 작년처럼 때가 정해져 있으면 과거형이다. 언제인지 말하지 않고 지금까지 이어지면 현재완료다.", "example": "I have lived here for three years." },
+    { "id": "for-since", "label": "기간은 for, 시작한 때는 since", "chapter": 9, "why": "얼마 동안인지 말하면 for(for three years), 언제부터인지 말하면 since(since last year)다.", "example": "I have known him since last year." },
+    { "id": "modal-base", "label": "can · should · must 뒤는 동사 그대로", "chapter": 10, "why": "can, should, must 뒤의 동사에는 -s도 -ed도 to도 붙지 않는다. will 뒤와 같다.", "example": "He can swim." },
+    { "id": "modal-choice", "label": "can · should · have to 고르기", "chapter": 10, "why": "할 수 있으면 can, 하는 게 좋으면 should, 꼭 해야 하면 have to다.", "example": "You should see a doctor." },
+    { "id": "dont-have-to", "label": "don't have to와 must not 가르기", "chapter": 10, "why": "don't have to는 \"안 해도 된다\"이고 must not은 \"하면 안 된다\"다. 뜻이 반대에 가깝다.", "example": "You don't have to go." },
+    { "id": "conj-choice", "label": "because · although · if · when 고르기", "chapter": 11, "why": "까닭은 because, \"~지만\"은 although, \"~면\"은 if, \"~할 때\"는 when이다.", "example": "I stayed home because I was sick." },
+    { "id": "conj-clause", "label": "접속사 뒤에도 주어 + 동사", "chapter": 11, "why": "because, if, when 뒤도 문장이다. 주어와 동사를 다시 갖춰야 한다.", "example": "When I got home, my mother cooked dinner." },
+    { "id": "if-when-present", "label": "if · when 절에서는 앞일도 현재형", "chapter": 11, "why": "if나 when 뒤에서는 내일 일이라도 will을 쓰지 않고 현재형을 쓴다. will은 다른 쪽 절에만 쓴다.", "example": "If it rains tomorrow, I will stay home." },
+    { "id": "collocation-prep", "label": "형용사 · 동사에 붙는 전치사 짝", "chapter": 12, "why": "good at, interested in, take care of처럼 짝이 정해진 전치사는 통째로 외워 쓴다.", "example": "She is good at math." },
+    { "id": "collocation-verb", "label": "명사와 함께 쓰는 동사 짝", "chapter": 12, "why": "do a favor, make a mistake, take a shower처럼 명사마다 같이 쓰는 동사가 정해져 있다.", "example": "Can you do me a favor?" },
     { "id": "word-order", "label": "어순", "chapter": 1, "why": "영어는 주어 → 동사 → 목적어/보어 → 장소 → 때 순서로 놓는다.", "example": "I met my friend at the library yesterday." },
     { "id": "spelling", "label": "철자", "chapter": 1, "why": "문법은 맞고 철자만 다르다.", "example": "" },
     { "id": "vocab", "label": "낱말", "chapter": 1, "why": "문장 틀은 맞고 낱말이 다르다.", "example": "" }

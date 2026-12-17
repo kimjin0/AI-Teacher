@@ -23,12 +23,12 @@ function played(id: string, own: number, skill: SkillId = 'prep-time'): Attempt[
 
 describe('5~8장의 기술', () => {
   it('장마다 기술이 있고, 기술의 장이 맞다', () => {
-    for (const id of [5, 6, 7, 8]) {
+    for (const id of [5, 6, 7, 8, 9, 10, 11, 12]) {
       const c = chapterOf(id)
       expect(c.skills.length).toBeGreaterThanOrEqual(2)
       for (const s of c.skills) expect(skillInfo(s).chapter).toBe(id)
     }
-    expect(CHAPTERS.filter((c) => c.id >= 9).every((c) => c.skills.length === 0)).toBe(true)
+    expect(CHAPTERS.every((c) => c.skills.length >= 2)).toBe(true)
   })
 
   it('4장을 통과하면 5장으로 넘어간다', () => {
@@ -138,7 +138,7 @@ describe('장의 범위', () => {
   it('8장에서도 완료형·조동사·부정문은 받지 않는다', () => {
     expect(outOfScope('I have finished my homework.', 8)).toBe('완료형')
     expect(outOfScope('You should go home.', 8)).toBe('조동사')
-    expect(outOfScope('I do not like coffee.', 8)).toBe('부정문·의문문')
+    expect(outOfScope('I do not like coffee.', 8)).toBe('부정문')
   })
 
   it('전치사구가 있는 5장 문장은 받는다', () => {
@@ -195,5 +195,112 @@ describe('규칙 채점: 5~8장의 기술', () => {
   it('문장에 그 기술이 달려 있지 않으면 전처럼 짚는다', () => {
     expect(failed('He goes to school.', 'He', 'goes', ['verb-s', 'prep-place'], 'He go to school.')).toEqual(['verb-s'])
     expect(failed('I go to school.', 'I', 'go', ['prep-place'], 'I go school.')).toEqual(['prep-place'])
+  })
+})
+
+describe('9~12장', () => {
+  it('8장을 통과하면 9장으로 넘어가고, 12장을 통과하면 끝난다', () => {
+    const run = (from: number, to: number) => {
+      const sessions = []
+      const all: Attempt[] = []
+      let day = 1
+      for (let ch = from; ch <= to; ch++) {
+        for (let k = 0; k < 2; k++) {
+          const id = `c${ch}-${k}`
+          sessions.push(session(id, day++, ch, 10, 10))
+          all.push(...played(id, 3, chapterOf(ch).skills[0] as SkillId))
+        }
+      }
+      return chapterProgress(sessions, all, { chapter: from, wordLimit: 8 })
+    }
+    expect(run(8, 8)).toMatchObject({ chapter: 9, waiting: false, finished: false })
+    expect(run(8, 11)).toMatchObject({ chapter: 12, finished: false })
+    expect(run(8, 12)).toMatchObject({ chapter: 12, finished: true })
+  })
+
+  it('장마다 그 장의 문형만 새로 받는다', () => {
+    const rows: [string, number, string][] = [
+      ['She has finished her homework.', 9, '완료형'],
+      ['I have known him since 2019.', 9, '완료형'],
+      ['You should see a doctor.', 10, '조동사'],
+      ['I have to go home now.', 10, '조동사'],
+      ['You do not have to go.', 10, '조동사'],
+      ['I stayed home because I was sick.', 11, '접속사'],
+      ['If it rains tomorrow, I will stay home.', 11, '접속사'],
+      ['Can you do me a favor?', 12, '조동사']
+    ]
+    for (const [en, from, name] of rows) {
+      expect(outOfScope(en, from - 1), en).not.toBeNull()
+      expect(outOfScope(en, from), en).toBeNull()
+      if (from > 9) expect(outOfScope(en, 8), en).toBe(name)
+    }
+  })
+
+  it('부정문은 10장부터, 의문문은 12장부터, 진행형은 끝까지 받지 않는다', () => {
+    expect(outOfScope('I have not finished my homework.', 9)).not.toBeNull()
+    expect(outOfScope('You must not open the door.', 10)).toBeNull()
+    expect(outOfScope('Can you help me?', 11)).toBe('의문문')
+    expect(outOfScope('Can you help me?', 12)).toBeNull()
+    expect(outOfScope('She is reading a book.', 12)).toBe('진행형')
+  })
+
+  const input = { chapter: 12, wordLimit: 12, target: null, existing: [], makeId: () => 'new' }
+  const made = (en: string, subject: string, verb: string, skills: string[]) => ({ ko: '한국어 문장이다', en, subject, verb, skills })
+  const skillsOf = (en: string, subject: string, verb: string, skills: string[]): string[] =>
+    acceptGenerated([made(en, subject, verb, skills)], input).accepted[0]?.skills ?? []
+
+  it('AI가 단 9~11장의 기술은 문장에 그 모양이 있어야 받는다', () => {
+    expect(skillsOf('She has finished her homework.', 'She', 'has finished', ['perfect-form', 'for-since'])).toEqual(['skeleton', 'word-order', 'perfect-form'])
+    expect(skillsOf('I have known him since 2019.', 'I', 'have known', ['perfect-form', 'for-since'])).toContain('for-since')
+    expect(skillsOf('He walks to school.', 'He', 'walks', ['modal-base', 'conj-choice', 'dont-have-to', 'perfect-form'])).toEqual(['skeleton', 'word-order'])
+    expect(skillsOf("You don't have to go.", 'You', 'have', ['dont-have-to', 'modal-choice'])).toEqual(expect.arrayContaining(['dont-have-to', 'modal-choice']))
+    expect(skillsOf('If it rains tomorrow, I will stay home.', 'I', 'will stay', ['if-when-present', 'conj-choice'])).toEqual(expect.arrayContaining(['if-when-present', 'conj-choice']))
+    expect(skillsOf('I stayed home because I was sick.', 'I', 'stayed', ['if-when-present'])).not.toContain('if-when-present')
+  })
+
+  it('만든 문장의 장은 달린 기술 가운데 가장 늦은 장이다', () => {
+    const { accepted } = acceptGenerated([made('She is good at math.', 'She', 'is', ['collocation-prep'])], input)
+    expect(accepted[0]!.chapter).toBe(12)
+    expect(acceptGenerated([made('He can swim.', 'He', 'can swim', ['modal-base'])], { ...input, wordLimit: 8 }).accepted[0]!.chapter).toBe(10)
+  })
+})
+
+describe('규칙 채점: 9~12장의 기술', () => {
+  const failed = (en: string, subject: string, verb: string, skills: SkillId[], answer: string): SkillId[] =>
+    gradeByRule({ en, subject, verb, skills }, answer).skills.filter((s) => !s.ok).map((s) => s.id)
+
+  it('have 뒤의 모양을 틀리면 perfect-form', () => {
+    expect(failed('She has finished her homework.', 'She', 'has finished', ['perfect-form'], 'She has finish her homework.')).toEqual(['perfect-form'])
+    expect(failed('He has gone home.', 'He', 'has gone', ['perfect-form'], 'He has went home.')).toEqual(['perfect-form'])
+  })
+
+  it('for와 since를 바꾸면 for-since', () => {
+    expect(failed('I have known him since 2019.', 'I', 'have known', ['perfect-form', 'for-since'], 'I have known him for 2019.')).toEqual(['for-since'])
+  })
+
+  it('조동사 뒤에 -s나 to를 붙이면 modal-base, 조동사를 바꾸면 modal-choice', () => {
+    expect(failed('He can swim.', 'He', 'can swim', ['modal-base', 'modal-choice'], 'He can swims.')).toEqual(['modal-base'])
+    expect(failed('He can swim.', 'He', 'can swim', ['modal-base', 'modal-choice'], 'He can to swim.')).toEqual(['modal-base'])
+    expect(failed('You should see a doctor.', 'You', 'should see', ['modal-base', 'modal-choice'], 'You can see a doctor.')).toEqual(['modal-choice'])
+  })
+
+  it('don\'t를 빼면 dont-have-to', () => {
+    expect(failed("You don't have to go.", 'You', 'have', ['dont-have-to'], 'You have to go.')).toEqual(['dont-have-to'])
+  })
+
+  it('접속사를 바꾸면 conj-choice, if 절에 will을 넣으면 if-when-present', () => {
+    expect(failed('I stayed home because I was sick.', 'I', 'stayed', ['conj-choice'], 'I stayed home although I was sick.')).toEqual(['conj-choice'])
+    const en = 'If it rains tomorrow, I will stay home.'
+    expect(failed(en, 'I', 'will stay', ['if-when-present', 'conj-choice'], 'If it will rain tomorrow, I will stay home.')).toContain('if-when-present')
+  })
+
+  it('연어의 전치사와 동사 짝', () => {
+    expect(failed('She is good at math.', 'She', 'is', ['collocation-prep'], 'She is good in math.')).toEqual(['collocation-prep'])
+    expect(failed('I made a mistake.', 'I', 'made', ['collocation-verb'], 'I did a mistake.')).toEqual(['collocation-verb'])
+  })
+
+  it('문장에 그 기술이 달려 있지 않으면 전처럼 짚는다', () => {
+    expect(failed('She is good at math.', 'She', 'is', ['prep-place'], 'She is good in math.')).toEqual(['prep-place'])
+    expect(failed('I will go tomorrow.', 'I', 'will go', ['tense-choice', 'will-base'], 'I will goes tomorrow.')).toEqual(['will-base'])
   })
 })

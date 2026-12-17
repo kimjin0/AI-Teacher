@@ -130,12 +130,17 @@ const PARTICIPLE = 'written|taken|given|broken|seen|done|known|eaten|spoken|stol
 
 /** [이 장부터 쓸 수 있다, 모양, 이름]. 그 장에 이르기 전에는 만든 문장에 있으면 버린다. */
 const BANNED: [number, RegExp, string][] = [
-  [9, /\b(am|is|are|was|were)\s+(\w+\s+)?\w+ing\b/i, '진행형'],
-  [9, /\b(have|has|had)\s+(\w+\s+)?\w+(ed|en)\b/i, '완료형'],
+  // 진행형은 12장 어디에서도 가르치지 않아 끝까지 받지 않는다.
+  [13, /\b(am|is|are|was|were)\s+(\w+\s+)?\w+ing\b/i, '진행형'],
+  [9, new RegExp(`\\b(have|has|had)\\s+(\\w+\\s+)?(\\w+(ed|en)|${PARTICIPLE}|gone|made|bought|met|lost|found|left|told|heard|kept|sent|said|paid|built)\\b`, 'i'), '완료형'],
   [8, /\b(who|whom|whose|which)\b/i, '관계절'],
   [8, /\bthat\s+(is|are|was|were|i|you|he|she|we|they|\w+ed|\w+[^s\W]s)\b/i, '관계절'],
   [10, /\b(can|could|should|must|may|might|would|shall)\b/i, '조동사'],
-  [9, /\bnot\b|n't\b|\?/i, '부정문·의문문'],
+  [10, /\b(have|has|had)\s+to\s+[a-z]+/i, '조동사'],
+  // 부정문은 10장(don't have to)부터, 의문문은 12장의 굳은 표현부터 받는다.
+  [10, /\bnot\b|n't\b|\bnever\b/i, '부정문'],
+  [12, /\?/, '의문문'],
+  [11, /\b(because|although|though|if|when|while|unless)\b/i, '접속사'],
   [6, /\bto\s+(be|go|eat|read|see|play|study|buy|make|do|have|meet|watch|cook|clean|drink|write|drive|sleep|work|visit|learn|get)\b/i, 'to부정사'],
   [6, new RegExp(`\\b(enjoys?|enjoyed|finish(es|ed)?|likes?|liked|loves?|loved|keeps?|kept|stop(s|ped)?)\\s+${NOT_ING}\\w+ing\\b`, 'i'), '동명사'],
   [6, new RegExp(`\\b(about|after|before|without|for|of)\\s+${NOT_ING}\\w+ing\\b`, 'i'), '동명사'],
@@ -143,6 +148,8 @@ const BANNED: [number, RegExp, string][] = [
   [7, new RegExp(`\\b\\w+\\s+(${PARTICIPLE}|\\w+ed)\\s+by\\b`, 'i'), '분사구'],
   [7, new RegExp(`\\b\\w+\\s+(${PARTICIPLE})\\s+(in|on|at|from|with|for)\\b`, 'i'), '분사구']
 ]
+
+const PERFECT = new RegExp(`\\b(have|has)\\s+(?:(?:never|already|just|not)\\s+)?(${PARTICIPLE}|gone|been|[a-z]+ed|made|bought|met|had|lost|found|read|left|told|heard|kept|sent|said|paid|built|put|cut)\\b`, 'i')
 
 /** 5장 이후의 기술은 문장에 그 모양이 있어야 달 수 있다. AI가 단 기술을 그대로 믿지 않는다. */
 function hasShape(id: SkillId, en: string, verb: string): boolean {
@@ -165,7 +172,25 @@ function hasShape(id: SkillId, en: string, verb: string): boolean {
     case 'rel-who-that':
     case 'rel-verb-agree':
       return /\b(who|that|which)\b/i.test(en)
+    case 'perfect-form':
+      return PERFECT.test(en)
+    case 'perfect-vs-past':
+      // 현재완료 문장이거나, 때가 정해진 과거 문장이다
+      return PERFECT.test(en) || /\b(yesterday|ago|last (night|week|month|year)|in (19|20)\d\d)\b/i.test(en)
+    case 'for-since':
+      return PERFECT.test(en) && /\b(for|since)\b/i.test(en)
+    case 'modal-base':
+    case 'modal-choice':
+      return /\b(can|could|should|must|may|might|cannot)\b|\b(have|has|had) to\b/i.test(en)
+    case 'dont-have-to':
+      return /\b(do|does|did)(n't| not) have to\b|\bmust ?n(o|')t\b/i.test(en)
+    case 'conj-choice':
+    case 'conj-clause':
+      return /\b(because|although|if|when)\b/i.test(en)
+    case 'if-when-present':
+      return /\b(if|when)\b/i.test(en) && /\b(will|won't)\b/i.test(en)
     default:
+      // 연어(12장)는 모양으로 가릴 수 없다.
       return true
   }
 }

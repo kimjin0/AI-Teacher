@@ -19,12 +19,17 @@ export const TIME_WORDS = new Set([
 export function isTimeWord(w: string | undefined): boolean {
   return w !== undefined && (TIME_WORDS.has(w) || /^\d/.test(w))
 }
+export const MODALS = new Set(['can', 'could', 'should', 'must', 'may', 'might'])
+export const CONJUNCTIONS = new Set(['because', 'although', 'though', 'if', 'when', 'while', 'unless'])
+/** 명사와 짝을 이루는 가벼운 동사 (do a favor, make a mistake, take a shower) */
+export const LIGHT_VERBS = new Set(['do', 'make', 'take', 'have', 'get', 'give'])
 export const RELATIVES = new Set(['who', 'whom', 'which', 'that'])
 /** 과거형과 모양이 다른 과거분사와 그 원형 */
 export const PARTICIPLE_BASE: Record<string, string> = {
   written: 'write', taken: 'take', given: 'give', broken: 'break', seen: 'see', done: 'do', known: 'know',
   eaten: 'eat', spoken: 'speak', stolen: 'steal', chosen: 'choose', drawn: 'draw', driven: 'drive',
-  forgotten: 'forget', hidden: 'hide', worn: 'wear', grown: 'grow', thrown: 'throw', sung: 'sing'
+  forgotten: 'forget', hidden: 'hide', worn: 'wear', grown: 'grow', thrown: 'throw', sung: 'sing',
+  gone: 'go', been: 'be', begun: 'begin', swum: 'swim', flown: 'fly', fallen: 'fall', ridden: 'ride'
 }
 export const PARTICIPLES = new Set(Object.keys(PARTICIPLE_BASE))
 

@@ -3,8 +3,8 @@
 // 어림이므로 틀린 답에는 pendingRegrade를 켜 둔다. AI가 붙으면 다시 채점한다.
 
 import {
-  ARTICLES, BE_PAST, BE_PRESENT, PARTICIPLES, POSSESSIVES, PREPS, PLACE_PREPS, RELATIVES, SUBJECT_PRONOUNS,
-  isBe, isTimeWord, looksPast, shareLemma, verbInfo
+  ARTICLES, BE_PAST, BE_PRESENT, CONJUNCTIONS, LIGHT_VERBS, MODALS, PARTICIPLES, POSSESSIVES, PREPS, PLACE_PREPS, RELATIVES, SUBJECT_PRONOUNS,
+  isBe, isTimeWord, lemmas, looksPast, shareLemma, verbInfo
 } from './morph'
 import { looksLikeTypo, tokenize, tokensWithSource, words } from './text'
 import type { SkillId, SkillResult, Verdict } from './types'
@@ -41,10 +41,12 @@ export interface RuleGrade {
 
 /** 여러 개가 틀렸을 때 무엇을 설명할지 고르는 순서. 앞쪽이 더 중요하다. */
 const PRIORITY: SkillId[] = [
-  'skeleton', 'am-vs-like', 'rel-who-that', 'participle-ing', 'participle-ed', 'to-inf', 'gerund',
-  'tense-choice', 'will-base', 'agree-over-phrase', 'rel-verb-agree', 'be-form', 'verb-s', 'past-irregular',
+  'skeleton', 'conj-clause', 'am-vs-like', 'dont-have-to', 'modal-choice', 'perfect-vs-past', 'if-when-present',
+  'conj-choice', 'rel-who-that', 'participle-ing', 'participle-ed', 'to-inf', 'gerund',
+  'perfect-form', 'modal-base', 'tense-choice', 'will-base', 'agree-over-phrase', 'rel-verb-agree', 'be-form', 'verb-s', 'past-irregular',
   'past-regular', 'object-order', 'prep-phrase-order', 'word-order', 'complement-adj', 'article-the', 'article-a',
-  'article-none', 'possessive', 'prep-time', 'prep-place', 'plural-noun', 'vocab', 'spelling'
+  'article-none', 'possessive', 'for-since', 'collocation-verb', 'collocation-prep', 'prep-time', 'prep-place',
+  'plural-noun', 'vocab', 'spelling'
 ]
 
 /** 틀린 기술들 가운데 설명할 하나. 다 맞았으면 null. */
@@ -68,6 +70,12 @@ function related(e: string, a: string): boolean {
   if (POSSESSIVES.has(e) && (ARTICLES.has(a) || POSSESSIVES.has(a) || SUBJECT_PRONOUNS.has(a))) return true
   if (PREPS.has(e) && PREPS.has(a)) return true
   if (isBe(e) && isBe(a)) return true
+  // 같은 자리에서 서로 바꿔 쓰는 낱말들
+  if (MODALS.has(e) && MODALS.has(a)) return true
+  if (CONJUNCTIONS.has(e) && CONJUNCTIONS.has(a)) return true
+  if ((e === 'for' || e === 'since') && (a === 'for' || a === 'since')) return true
+  const light = (w: string): boolean => [...lemmas(w)].some((l) => LIGHT_VERBS.has(l))
+  if (light(e) && light(a)) return true
   if (shareLemma(e, a)) return true
   if (a === `${e}ly`) return true
   return looksLikeTypo(e, a)
@@ -165,7 +173,13 @@ export function gradeByRule(sentence: RuleGradeInput, answer: string): RuleGrade
   // 5장 이후의 기술은 문장에 달려 있을 때만 짚는다. 겉모양으로 보는 어림이다.
   const has = (id: SkillId): boolean => sentence.skills.includes(id)
   const prepAt = (next: string | undefined, after: string | undefined): SkillId =>
-    has('prep-time') && (isTimeWord(next) || isTimeWord(after)) ? 'prep-time' : 'prep-place'
+    has('prep-time') && (isTimeWord(next) || isTimeWord(after))
+      ? 'prep-time'
+      : has('collocation-prep') && !has('prep-place')
+        ? 'collocation-prep'
+        : 'prep-place'
+  const light = (w: string): boolean => [...lemmas(w)].some((l) => LIGHT_VERBS.has(l))
+  const helper = verbTokens[0] ?? ''
   /** 진짜 동사가 아닌 자리에서 같은 동사의 다른 모양을 썼다 */
   const verbShape = (e: string, a: string, at: number): SkillId | null => {
     const prev = E[at - 1]
@@ -197,7 +211,12 @@ export function gradeByRule(sentence: RuleGradeInput, answer: string): RuleGrade
       const a = A[op.a]!
       const ev = `${a} → ${e}`
       if (verbIdx.includes(op.e)) {
-        if (e === 'will') add('tense-choice', ev)
+        // 9~10장: have + 과거분사, 조동사 + 동사 그대로
+        if (has('modal-choice') && MODALS.has(e) && MODALS.has(a)) add('modal-choice', ev)
+        else if (has('modal-base') && MODALS.has(helper) && op.e !== verbIdx[0] && shareLemma(e, a)) add('modal-base', ev)
+        else if (has('perfect-form') && (helper === 'have' || helper === 'has') && op.e !== verbIdx[0] && shareLemma(e, a)) add('perfect-form', ev)
+        else if (has('collocation-verb') && light(e) && light(a) && !shareLemma(e, a)) add('collocation-verb', ev)
+        else if (e === 'will') add('tense-choice', ev)
         else if (isBe(e) && isBe(a)) {
           const sameTime = (BE_PRESENT.has(e) && BE_PRESENT.has(a)) || (BE_PAST.has(e) && BE_PAST.has(a))
           add(!sameTime ? 'tense-choice' : has('agree-over-phrase') ? 'agree-over-phrase' : 'be-form', ev)
@@ -213,6 +232,8 @@ export function gradeByRule(sentence: RuleGradeInput, answer: string): RuleGrade
       }
       const shape = verbShape(e, a, op.e)
       if (shape) add(shape, ev)
+      else if (has('for-since') && (e === 'for' || e === 'since') && (a === 'for' || a === 'since')) add('for-since', ev)
+      else if (has('conj-choice') && CONJUNCTIONS.has(e) && CONJUNCTIONS.has(a)) add('conj-choice', ev)
       else if (has('rel-who-that') && RELATIVES.has(e) && RELATIVES.has(a)) add('rel-who-that', ev)
       else if (ARTICLES.has(e)) add(e === 'the' ? 'article-the' : 'article-a', ev)
       else if (POSSESSIVES.has(e) && (ARTICLES.has(a) || SUBJECT_PRONOUNS.has(a) || POSSESSIVES.has(a))) add('possessive', ev)
@@ -232,6 +253,9 @@ export function gradeByRule(sentence: RuleGradeInput, answer: string): RuleGrade
       } else if (ARTICLES.has(e)) add(e === 'the' ? 'article-the' : 'article-a', ev)
       else if (POSSESSIVES.has(e)) add('possessive', ev)
       else if (has('rel-who-that') && RELATIVES.has(e)) add('rel-who-that', ev)
+      else if (has('for-since') && (e === 'for' || e === 'since')) add('for-since', ev)
+      else if (has('conj-choice') && CONJUNCTIONS.has(e)) add('conj-choice', ev)
+      else if (has('dont-have-to') && (e === 'not' || e === 'do' || e === 'does')) add('dont-have-to', ev)
       else if (e === 'to' && has('to-inf') && !ARTICLES.has(E[op.e + 1] ?? '') && !POSSESSIVES.has(E[op.e + 1] ?? '')) add('to-inf', ev)
       else if (PREPS.has(e)) add(prepAt(E[op.e + 1], E[op.e + 2]), ev)
       else add('vocab', ev)
@@ -242,7 +266,10 @@ export function gradeByRule(sentence: RuleGradeInput, answer: string): RuleGrade
     const prev = A[op.a - 1]
     const next = A[op.a + 1]
     const ev = `${a} 필요 없음`
-    if (a === 'will') add('tense-choice', ev)
+    // if · when 절에 will을 넣었다: 바른 답에는 will이 하나인데 답에는 둘이다
+    if (a === 'will' && has('if-when-present') && E.includes('will')) add('if-when-present', ev)
+    else if (a === 'will') add('tense-choice', ev)
+    else if (a === 'to' && has('modal-base') && MODALS.has(prev ?? '')) add('modal-base', ev)
     else if (isBe(a)) add('am-vs-like', ev)
     else if (ARTICLES.has(a)) {
       const withPossessive = (next && POSSESSIVES.has(next)) || (prev && POSSESSIVES.has(prev))
