@@ -4,8 +4,7 @@ import type { Api, Collection } from './api'
 
 const api: Api = {
   store: {
-    list: (name: Collection) => ipcRenderer.invoke('store:list', name) as Promise<unknown[]>,
-    append: (name: Collection, doc: unknown) => ipcRenderer.invoke('store:append', name, doc) as Promise<void>
+    list: (name: Collection) => ipcRenderer.invoke('store:list', name) as Promise<unknown[]>
   }
 }
 

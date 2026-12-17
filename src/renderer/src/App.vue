@@ -1,34 +1,49 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { data, load } from './state'
+import { onMounted, ref, watch } from 'vue'
+import { data, device, start, user } from './state'
+import LoginView from './views/LoginView.vue'
 import SentencesView from './views/SentencesView.vue'
 import SessionView from './views/SessionView.vue'
+import SettingsView from './views/SettingsView.vue'
 import TodayView from './views/TodayView.vue'
 
-type View = 'today' | 'session' | 'sentences'
+type View = 'today' | 'session' | 'sentences' | 'settings'
 const view = ref<View>('today')
 
-onMounted(load)
+onMounted(start)
+// 로그아웃하면 첫 화면으로 돌아간다.
+watch(user, (u) => {
+  if (!u) view.value = 'today'
+})
 </script>
 
 <template>
   <div class="shell">
-    <header v-if="view !== 'session'" class="top">
-      <span class="brand">AI-Teacher</span>
-      <nav>
-        <button :class="{ on: view === 'today' }" @click="view = 'today'">오늘</button>
-        <button :class="{ on: view === 'sentences' }" @click="view = 'sentences'">문장</button>
-      </nav>
-    </header>
+    <p v-if="user === undefined" class="muted">불러오는 중…</p>
 
-    <main>
-      <p v-if="data.error" class="notice bad">기록을 읽지 못했다. {{ data.error }}</p>
-      <p v-else-if="!data.loaded" class="muted">불러오는 중…</p>
-      <template v-else>
-        <TodayView v-if="view === 'today'" @start="view = 'session'" />
+    <LoginView v-else-if="user === null || !device" />
+
+    <template v-else>
+      <header v-if="view !== 'session'" class="top">
+        <span class="brand">AI-Teacher</span>
+        <span v-if="data.pending > 0" class="sync" title="인터넷에 연결되면 올라간다">
+          이 기기에만 있는 기록 {{ data.pending }}개
+        </span>
+        <nav>
+          <button :class="{ on: view === 'today' }" @click="view = 'today'">오늘</button>
+          <button :class="{ on: view === 'sentences' }" @click="view = 'sentences'">문장</button>
+          <button :class="{ on: view === 'settings' }" @click="view = 'settings'">설정</button>
+        </nav>
+      </header>
+
+      <main>
+        <p v-if="data.error" class="notice bad">{{ data.error }}</p>
+        <SettingsView v-if="view === 'settings'" />
+        <p v-else-if="!data.loaded" class="muted">기록을 불러오는 중…</p>
+        <TodayView v-else-if="view === 'today'" @start="view = 'session'" />
         <SessionView v-else-if="view === 'session'" @close="view = 'today'" />
         <SentencesView v-else />
-      </template>
-    </main>
+      </main>
+    </template>
   </div>
 </template>

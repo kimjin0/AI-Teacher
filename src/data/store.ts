@@ -1,23 +1,39 @@
 // 저장 계층. 화면과 core는 이 인터페이스만 안다.
-// 개발 1단계는 로컬 파일(IPC), 2단계에서 Firestore 구현으로 갈아 끼운다.
+// 구현은 Firestore(firestore-store.ts)다. 개발 1단계의 로컬 파일 기록은 migrate.ts가 Firestore로 옮긴다.
 
-import type { Api } from '../preload/api'
-import { SCHEMA, zAttempt, zSentence, zSession, zOverride, type Attempt, type Sentence, type Session } from '../core/types'
+import type { Attempt, Override, Sentence, Session } from '../core/types'
 
-export interface Store {
+export interface Records {
   /** 시도 기록. "내 답도 맞다" 표시가 반영돼 있다. */
-  listAttempts(): Promise<Attempt[]>
-  addAttempt(attempt: Attempt): Promise<void>
-  listSessions(): Promise<Session[]>
-  addSession(session: Session): Promise<void>
+  attempts: Attempt[]
+  sessions: Session[]
   /** 앱에서 추가된 문장 (AI가 만든 것). 첫 데이터 117문장은 코드와 함께 온다. */
-  listSentences(): Promise<Sentence[]>
-  addSentence(sentence: Sentence): Promise<void>
-  /** "내 답도 맞다". 시도 문서를 고치지 않고 표시를 추가한다. */
-  markOverridden(attemptId: string, device: string): Promise<void>
+  sentences: Sentence[]
+  /** 아직 서버에 올라가지 않고 이 기기에만 있는 문서 수 */
+  pending: number
 }
 
-function valid<T>(docs: unknown[], schema: { safeParse(x: unknown): { success: true; data: T } | { success: false } }): T[] {
+export interface Store {
+  /**
+   * 기록을 읽고, 바뀔 때마다 다시 알려준다. 다른 기기에서 올린 기록도 여기로 들어온다.
+   * 돌려주는 함수를 부르면 그만 듣는다.
+   */
+  subscribe(onRecords: (records: Records) => void, onError: (err: Error) => void): () => void
+  // 아래는 모두 새 문서를 추가한다. 있는 문서를 고치지 않는다.
+  // 기기에 적히면 끝난 것으로 본다. 서버에는 연결됐을 때 올라간다.
+  addAttempt(attempt: Attempt): Promise<void>
+  addSession(session: Session): Promise<void>
+  addSentence(sentence: Sentence): Promise<void>
+  /** "내 답도 맞다". 시도 문서를 고치지 않고 표시를 추가한다. */
+  addOverride(override: Override): Promise<void>
+}
+
+interface Schema<T> {
+  safeParse(x: unknown): { success: true; data: T } | { success: false }
+}
+
+/** 읽을 수 있는 문서만 남긴다. 모르는 버전(schema)의 문서는 건드리지 않고 건너뛴다. */
+export function valid<T>(docs: unknown[], schema: Schema<T>): T[] {
   const out: T[] = []
   for (const d of docs) {
     const parsed = schema.safeParse(d)
@@ -26,29 +42,8 @@ function valid<T>(docs: unknown[], schema: { safeParse(x: unknown): { success: t
   return out
 }
 
-export function createLocalStore(api: Api): Store {
-  return {
-    async listAttempts() {
-      const [attempts, overrides] = await Promise.all([api.store.list('attempts'), api.store.list('overrides')])
-      const flipped = new Set(valid(overrides, zOverride).map((o) => o.attemptId))
-      return valid(attempts, zAttempt).map((a) => (flipped.has(a.id) ? { ...a, overridden: true } : a))
-    },
-    addAttempt: (attempt) => api.store.append('attempts', attempt),
-    async listSessions() {
-      return valid(await api.store.list('sessions'), zSession)
-    },
-    addSession: (session) => api.store.append('sessions', session),
-    async listSentences() {
-      return valid(await api.store.list('sentences'), zSentence)
-    },
-    addSentence: (sentence) => api.store.append('sentences', sentence),
-    markOverridden: (attemptId, device) =>
-      api.store.append('overrides', {
-        schema: SCHEMA,
-        id: crypto.randomUUID(),
-        at: new Date().toISOString(),
-        device,
-        attemptId
-      })
-  }
+export function applyOverrides(attempts: Attempt[], overrides: Override[]): Attempt[] {
+  if (overrides.length === 0) return attempts
+  const flipped = new Set(overrides.map((o) => o.attemptId))
+  return attempts.map((a) => (flipped.has(a.id) && !a.overridden ? { ...a, overridden: true } : a))
 }

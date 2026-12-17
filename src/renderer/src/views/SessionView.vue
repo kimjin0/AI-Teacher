@@ -11,7 +11,7 @@ import BuildCard from '../components/BuildCard.vue'
 import SpeakCard from '../components/SpeakCard.vue'
 import { fromInput, isComposing } from '../keys'
 import { stopSpeaking } from '../speech'
-import { data, DEVICE, limit, progress, reports, saveSession } from '../state'
+import { data, deviceName, limit, progress, reports, saveSession } from '../state'
 
 const emit = defineEmits<{ close: [] }>()
 
@@ -72,7 +72,7 @@ async function finish(): Promise<void> {
     id: sessionId,
     startedAt,
     endedAt: new Date().toISOString(),
-    device: DEVICE,
+    device: deviceName(),
     chapter,
     wordLimit: wordLimitAtStart,
     predicted: null,

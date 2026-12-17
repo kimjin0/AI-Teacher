@@ -10,7 +10,9 @@
     "start": "electron-vite preview",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
-    "seed": "tsx scripts/tag-sentences.ts"
+    "seed": "tsx scripts/tag-sentences.ts",
+    "dist": "npm run build && electron-builder --mac",
+    "dist:win": "npm run build && electron-builder --win"
   },
   "dependencies": {
     "zod": "^4.6.7"
@@ -19,12 +21,56 @@
     "@types/node": "^20.19.43",
     "@vitejs/plugin-vue": "^6.1.1",
     "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
+    "firebase": "^13.5.1",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vite": "^8.4.4",
     "vitest": "^4.1.12",
     "vue": "^3.5.47",
     "vue-tsc": "^3.4.2"
+  },
+  "author": "AI-Teacher",
+  "build": {
+    "appId": "app.ai-teacher.desktop",
+    "productName": "AI-Teacher",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "identity": "-",
+      "category": "public.app-category.education",
+      "hardenedRuntime": false
+    },
+    "dmg": {
+      "sign": false
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    }
   }
 }

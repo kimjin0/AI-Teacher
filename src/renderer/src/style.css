@@ -211,6 +211,36 @@ h1 {
   color: var(--muted);
 }
 
+.sync {
+  margin-left: auto;
+  margin-right: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--warn);
+}
+
+.login {
+  max-width: 420px;
+  margin: 12vh auto 0;
+}
+
+.login .card,
+.settings .card {
+  gap: 0.8rem;
+}
+
+.login input[type='email'],
+.login input[type='password'],
+.login input[type='text'],
+.settings input {
+  font-family: var(--ko);
+  font-size: 1rem;
+}
+
+.settings .ghost,
+.login .primary {
+  align-self: flex-start;
+}
+
 /* 오늘 */
 .today .goal {
   color: var(--muted);

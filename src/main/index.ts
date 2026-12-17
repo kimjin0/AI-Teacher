@@ -44,10 +44,6 @@ void app.whenReady().then(() => {
     if (!isCollection(name)) throw new Error('알 수 없는 저장 대상')
     return store.list(name)
   })
-  ipcMain.handle('store:append', (_event, name: unknown, doc: unknown) => {
-    if (!isCollection(name)) throw new Error('알 수 없는 저장 대상')
-    return store.append(name, doc)
-  })
 
   createWindow()
   app.on('activate', () => {

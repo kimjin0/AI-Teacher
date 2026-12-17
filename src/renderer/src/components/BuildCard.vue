@@ -7,7 +7,7 @@ import type { PlanItem } from '../../../core/plan'
 import { SCHEMA, type Attempt } from '../../../core/types'
 import { fromInput, isComposing } from '../keys'
 import { speak } from '../speech'
-import { acceptAnswer, DEVICE, saveAttempt } from '../state'
+import { acceptAnswer, deviceName, saveAttempt } from '../state'
 
 const props = defineProps<{ item: PlanItem; chapter: number; sessionId: string }>()
 const emit = defineEmits<{ next: [] }>()
@@ -57,7 +57,7 @@ async function submit(): Promise<void> {
     schema: SCHEMA,
     id: crypto.randomUUID(),
     at: new Date().toISOString(),
-    device: DEVICE,
+    device: deviceName(),
     sessionId: props.sessionId,
     mode: 'build',
     chapter: props.chapter,

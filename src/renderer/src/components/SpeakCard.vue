@@ -4,7 +4,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { SCHEMA, type Attempt, type Sentence } from '../../../core/types'
 import { fromInput, isComposing } from '../keys'
 import { speak, stopSpeaking } from '../speech'
-import { DEVICE, saveAttempt } from '../state'
+import { deviceName, saveAttempt } from '../state'
 
 const SPEAK_MS = 3000
 
@@ -30,7 +30,7 @@ async function answer(ok: boolean): Promise<void> {
     schema: SCHEMA,
     id: crypto.randomUUID(),
     at: new Date().toISOString(),
-    device: DEVICE,
+    device: deviceName(),
     sessionId: props.sessionId,
     mode: 'speak',
     chapter: props.chapter,
