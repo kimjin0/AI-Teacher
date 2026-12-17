@@ -46,6 +46,12 @@ const PRIORITY: SkillId[] = [
   'article-none', 'possessive', 'prep-place', 'plural-noun', 'vocab', 'spelling'
 ]
 
+/** 틀린 기술들 가운데 설명할 하나. 다 맞았으면 null. */
+export function mainSkillOf(skills: SkillResult[]): SkillId | null {
+  const failed = new Set(skills.filter((s) => !s.ok).map((s) => s.id))
+  return PRIORITY.find((s) => failed.has(s)) ?? null
+}
+
 /** 문장에 달려 있지 않아도 모든 조립 답에서 기회로 세는 기술 */
 export const IMPLICIT_SKILLS: SkillId[] = ['spelling', 'vocab']
 

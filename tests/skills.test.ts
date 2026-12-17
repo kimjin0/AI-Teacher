@@ -105,6 +105,17 @@ describe('확신도를 받기 전의 기록', () => {
     expect(urgentSkills(r)).toEqual(['verb-s'])
   })
 
+  it('다 맞히고 확실하다고 했는데 아직 한 회차뿐인 기술은 급한 기술이 아니다', () => {
+    const r = judgeSkills(run('s1', [T, T, T, T, T, T, T, T, T, T], 'sure'))
+    expect(r['verb-s'].state).toBe('shaky')
+    expect(urgentSkills(r)).toEqual([])
+  })
+
+  it('한 회차에 기회가 10번인 기술도 두 번째 회차에서 안다가 된다', () => {
+    const a = [...run('s1', [T, T, T, T, T, T, T, T, T, T]), ...run('s2', [T, T, T, T, T, T, T, T, T, T])]
+    expect(judgeSkills(a)['verb-s'].state).toBe('know')
+  })
+
   it('확신도를 받았는데 애매하다고 한 기술은 급한 기술이다', () => {
     const r = judgeSkills(run('s1', [T, T, T, T, T, T, T, T, T, T], 'unsure'))
     expect(urgentSkills(r)).toEqual(['verb-s'])

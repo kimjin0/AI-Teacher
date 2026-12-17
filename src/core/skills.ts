@@ -54,11 +54,14 @@ function byTime(a: { at: string }, b: { at: string }): number {
   return a.at < b.at ? -1 : a.at > b.at ? 1 : 0
 }
 
-/** 기술 하나에 대한 기회를 시간순으로 모은다. 조립과 짝 대조만 근거로 쓴다. */
+/**
+ * 기술 하나에 대한 기회를 시간순으로 모은다. 조립만 근거로 쓴다.
+ * 짝 대조는 보기에서 고르는 연습이라 만들어 내는 것보다 쉽다. 상태 판정에 넣으면 실제보다 좋게 나온다.
+ */
 export function opportunitiesOf(id: SkillId, attempts: Attempt[]): Opportunity[] {
   const out: Opportunity[] = []
   for (const a of attempts) {
-    if (a.mode !== 'build' && a.mode !== 'contrast') continue
+    if (a.mode !== 'build') continue
     const hit = a.skills.find((s) => s.id === id)
     if (!hit) continue
     out.push({
@@ -95,7 +98,9 @@ export function judgeOne(id: SkillId, all: Opportunity[]): SkillReport {
   const sureCorrect = correctOnes.filter((o) => o.confidence === 'sure').length
   if (sure / total < t.sureShareOfAll) return { ...base, state: 'shaky' }
 
-  const sessions = new Set(recent.map((o) => o.sessionId)).size
+  // 하루 잘한 것으로 "안다"가 되지 않게 한다. 모든 문장에 걸리는 기술(뼈대, 어순)은 한 회차에 기회가 10번이라
+  // 최근 10번만 보면 늘 한 회차다. 그래서 이 기술의 기록 전체가 두 회차 이상에 걸쳐 있는지를 본다.
+  const sessions = new Set(all.map((o) => o.sessionId)).size
   const lastOk = recent[recent.length - 1]?.ok === true
   const known = sureCorrect / correct >= t.sureShareOfCorrect && sessions >= t.minSessions && lastOk
   return { ...base, state: known ? 'know' : 'shaky' }
@@ -109,13 +114,19 @@ export function judgeSkills(attempts: Attempt[]): Record<SkillId, SkillReport> {
 
 /**
  * 연습을 몰아줄 기술인가: 착각, 모른다, 흔들린다.
- * 다만 정답률은 기준을 넘는데 확신도를 받지 않아 "안다"가 못 된 기술은 뺀다.
- * 확신도는 개발 3단계에서 받기 시작한다. 그 전 기록 때문에 잘하는 기술에 문장을 몰아주지 않으려는 것이다.
+ * 다만 정답률이 기준을 넘는 기술은 "맞히지만 확신이 없는" 경우에만 넣는다.
+ * 확신도를 받기 전의 기록이거나 아직 한 회차뿐이라 "안다"가 못 된 기술에는 문장을 몰아주지 않는다.
  */
 export function needsWork(r: SkillReport): boolean {
   if (r.state === 'illusion' || r.state === 'unknown') return true
   if (r.state !== 'shaky') return false
-  return !(r.accuracy >= THRESHOLDS.knowAt && r.rated === 0)
+  if (r.accuracy < THRESHOLDS.knowAt) return true
+  // 정답률은 넘었다. 확신이 모자랄 때만 굳히기 대상이다. 회차 수가 모자란 것은 다음 회차에 저절로 풀린다.
+  if (r.rated === 0) return false
+  const sure = r.recent.filter((o) => o.confidence === 'sure')
+  const unsure = sure.length / r.recent.length < THRESHOLDS.sureShareOfAll
+  const shakyWhenRight = sure.filter((o) => o.ok).length / r.correct < THRESHOLDS.sureShareOfCorrect
+  return unsure || shakyWhenRight
 }
 
 /** 급한 순서: 착각 → 모른다 → 흔들린다. 같은 상태 안에서는 정답률이 낮은 쪽이 먼저. */

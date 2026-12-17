@@ -2,12 +2,13 @@
 import { onMounted, ref, watch } from 'vue'
 import { data, device, start, user } from './state'
 import LoginView from './views/LoginView.vue'
+import MapView from './views/MapView.vue'
 import SentencesView from './views/SentencesView.vue'
 import SessionView from './views/SessionView.vue'
 import SettingsView from './views/SettingsView.vue'
 import TodayView from './views/TodayView.vue'
 
-type View = 'today' | 'session' | 'sentences' | 'settings'
+type View = 'today' | 'session' | 'map' | 'sentences' | 'settings'
 const view = ref<View>('today')
 
 onMounted(start)
@@ -31,6 +32,7 @@ watch(user, (u) => {
         </span>
         <nav>
           <button :class="{ on: view === 'today' }" @click="view = 'today'">오늘</button>
+          <button :class="{ on: view === 'map' }" @click="view = 'map'">지도</button>
           <button :class="{ on: view === 'sentences' }" @click="view = 'sentences'">문장</button>
           <button :class="{ on: view === 'settings' }" @click="view = 'settings'">설정</button>
         </nav>
@@ -40,7 +42,8 @@ watch(user, (u) => {
         <p v-if="data.error" class="notice bad">{{ data.error }}</p>
         <SettingsView v-if="view === 'settings'" />
         <p v-else-if="!data.loaded" class="muted">기록을 불러오는 중…</p>
-        <TodayView v-else-if="view === 'today'" @start="view = 'session'" />
+        <TodayView v-else-if="view === 'today'" @start="view = 'session'" @map="view = 'map'" />
+        <MapView v-else-if="view === 'map'" />
         <SessionView v-else-if="view === 'session'" @close="view = 'today'" />
         <SentencesView v-else />
       </main>

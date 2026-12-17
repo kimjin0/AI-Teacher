@@ -490,6 +490,251 @@ h1 {
   margin-top: 0.15rem;
 }
 
+.line .why {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.chip.state {
+  font-weight: 600;
+  vertical-align: middle;
+  color: var(--text);
+}
+
+.intro .line {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.mix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  margin-top: 0.3rem;
+}
+
+.field input.number {
+  width: 7rem;
+  font-family: var(--ko);
+  font-variant-numeric: tabular-nums;
+}
+
+.intro .card {
+  gap: 0.6rem;
+}
+
+.mine {
+  padding: 0.6rem 0.8rem;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+
+.choice {
+  padding: 0.6rem 1.1rem;
+  font-size: 1.05rem;
+}
+
+.choice.right {
+  border-color: var(--good);
+  color: var(--good);
+  opacity: 1;
+}
+
+.blank {
+  font-size: 1.6rem;
+  line-height: 1.6;
+}
+
+.slot {
+  display: inline-block;
+  min-width: 4.5rem;
+  text-align: center;
+  border-bottom: 2px solid var(--muted);
+  margin: 0 0.15rem;
+}
+
+.slot.fix,
+.slot.miss {
+  border-bottom-color: transparent;
+}
+
+.notice.warn {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.changes .big {
+  font-size: 1.15rem;
+  color: var(--good);
+}
+
+/* 지도 */
+.map .group {
+  margin-top: 1.5rem;
+}
+
+.map h2 {
+  font-size: 1rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.map h2 .muted {
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--line);
+}
+
+.dot.illusion,
+.skill.illusion {
+  --state: #c2452d;
+}
+
+.dot.unknown,
+.skill.unknown {
+  --state: #c98a1b;
+}
+
+.dot.shaky,
+.skill.shaky {
+  --state: #b8a52e;
+}
+
+.dot.know,
+.skill.know {
+  --state: #2f8f5b;
+}
+
+.dot.insufficient,
+.skill.insufficient {
+  --state: #9a978d;
+}
+
+.dot {
+  background: var(--state);
+}
+
+.skills {
+  margin-top: 0.4rem;
+}
+
+.skill {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--state);
+  border-radius: 8px;
+  margin-top: 0.4rem;
+}
+
+.skill .row {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1.2fr) auto 1fr;
+  align-items: center;
+  padding: 0.65rem 0.9rem;
+}
+
+.skill .row .small {
+  text-align: right;
+}
+
+.skill.open .name {
+  font-weight: 600;
+}
+
+.marks,
+.legend {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.marks i,
+.legend i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  display: inline-block;
+  box-sizing: border-box;
+}
+
+.marks i.ok,
+.legend i.ok {
+  background: var(--good);
+}
+
+.marks i.no,
+.legend i.no {
+  background: var(--bad);
+}
+
+.marks i,
+.legend i {
+  opacity: 0.4;
+}
+
+.marks i.sure,
+.legend i.sure {
+  opacity: 1;
+}
+
+.legend {
+  margin-top: 1.5rem;
+  gap: 0.4rem;
+}
+
+.legend i {
+  margin-left: 0.6rem;
+}
+
+.skill .detail {
+  padding: 0 0.9rem 0.9rem;
+}
+
+.evidence {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.evidence td {
+  padding: 0.35rem 0.4rem;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.evidence .mark {
+  width: 1.5rem;
+  font-weight: 700;
+}
+
+.evidence .ok .mark {
+  color: var(--good);
+}
+
+.evidence .no .mark {
+  color: var(--bad);
+}
+
+.evidence .en {
+  font-size: 1.05rem;
+}
+
+.evidence .expected {
+  display: block;
+  color: var(--good);
+}
+
 /* 문장 */
 .filter {
   margin: 1rem 0 0.5rem;
