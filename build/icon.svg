@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b7464"/>
+      <stop offset="1" stop-color="#234a3f"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0d2620" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <!-- macOS 아이콘 틀: 1024 안에 824 크기의 둥근 네모 -->
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)" filter="url(#shadow)"/>
+  <!-- 말풍선 -->
+  <g filter="url(#soft)">
+    <path fill="#f6f5f1" d="M292 262 h440 a84 84 0 0 1 84 84 v252 a84 84 0 0 1 -84 84 h-268 l-124 110 a12 12 0 0 1 -20 -9 v-101 h-28 a84 84 0 0 1 -84 -84 v-252 a84 84 0 0 1 84 -84 z"/>
+  </g>
+  <!-- 글자 -->
+  <text x="512" y="566" text-anchor="middle" font-family="'Iowan Old Style', Georgia, 'Times New Roman', serif" font-weight="700" font-size="300" fill="#234a3f">Aa</text>
+  <!-- 문장 조립: 낱말 토막 셋 -->
+  <rect x="318" y="612" width="120" height="22" rx="11" fill="#8fc7b3"/>
+  <rect x="456" y="612" width="76" height="22" rx="11" fill="#2f5d50"/>
+  <rect x="550" y="612" width="156" height="22" rx="11" fill="#8fc7b3"/>
+</svg>
