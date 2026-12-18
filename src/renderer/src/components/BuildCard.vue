@@ -181,6 +181,7 @@ function onKey(e: KeyboardEvent): void {
       e.preventDefault()
       emit('next')
     } else if (e.key.toLowerCase() === 'l') speak(sentence.value.en)
+    else if (e.key.toLowerCase() === 's') speak(sentence.value.en, 0.6)
   }
 }
 
@@ -270,7 +271,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <dd class="en">
           <span v-for="(m, i) in grade.expectedMarks" :key="i" :class="{ fix: m.bad }">{{ m.text }}</span>
           <button class="ghost small" @click="speak(sentence.en)">듣기 <kbd>L</kbd></button>
+          <button class="ghost small" @click="speak(sentence.en, 0.6)">천천히 <kbd>S</kbd></button>
         </dd>
+        <template v-if="sentence.ipa">
+          <dt>발음</dt>
+          <dd class="ipa">{{ sentence.ipa }}</dd>
+        </template>
         <template v-if="differs">
           <dt>기준 정답</dt>
           <dd class="en">{{ sentence.en }}</dd>

@@ -103,6 +103,7 @@ export interface Candidate {
   en: string
   subject: string
   verb: string
+  ipa?: string
   skills: string[]
 }
 
@@ -202,6 +203,13 @@ export function outOfScope(en: string, chapter: number): string | null {
   return null
 }
 
+/** 발음 기호는 보여 주기만 한다. 한글이 섞였거나 터무니없이 길면 버리고, 빗금으로 감싼다. */
+function ipaOf(raw: string | undefined): { ipa?: string } {
+  const body = (raw ?? '').trim().replace(/^[/[]+|[/\]]+$/g, '').trim()
+  if (!body || body.length > 300 || HANGUL.test(body)) return {}
+  return { ipa: `/${body}/` }
+}
+
 /** AI가 만든 문장 가운데 쓸 수 있는 것만 문장 문서로 만든다. */
 export function acceptGenerated(candidates: Candidate[], input: AcceptInput): { accepted: Sentence[]; rejected: Rejected[] } {
   const accepted: Sentence[] = []
@@ -244,6 +252,7 @@ export function acceptGenerated(candidates: Candidate[], input: AcceptInput): { 
       en,
       subject,
       verb,
+      ...ipaOf(c.ipa),
       // 장은 AI가 정하지 않는다. 달린 기술 가운데 가장 늦게 배우는 것의 장이다.
       chapter: Math.max(...skills.map((id) => skillInfo(id).chapter)),
       skills,

@@ -93,6 +93,7 @@ function onKey(e: KeyboardEvent): void {
       e.preventDefault()
       emit('next')
     } else if (e.key.toLowerCase() === 'l') speak(sentence.value)
+    else if (e.key.toLowerCase() === 's') speak(sentence.value, 0.6)
     return
   }
   const last = props.drill.words.length - 1
@@ -149,6 +150,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <dd>
           {{ drill.fullKo }}
           <button class="ghost small" @click="speak(sentence)">듣기 <kbd>L</kbd></button>
+          <button class="ghost small" @click="speak(sentence, 0.6)">천천히 <kbd>S</kbd></button>
         </dd>
         <template v-if="kinds">
           <dt>흐린 부분</dt>

@@ -86,6 +86,7 @@ export const zGenerateOut = z.object({
       en: z.string(),
       subject: z.string(),
       verb: z.string(),
+      ipa: z.string(),
       skills: z.array(z.enum(SKILL_IDS))
     })
   )

@@ -304,3 +304,26 @@ describe('규칙 채점: 9~12장의 기술', () => {
     expect(failed('I will go tomorrow.', 'I', 'will go', ['tense-choice', 'will-base'], 'I will goes tomorrow.')).toEqual(['will-base'])
   })
 })
+
+describe('만든 문장의 발음 기호', () => {
+  const input = { chapter: 4, wordLimit: 10, target: null, existing: [], makeId: () => 'x' }
+  const made = (ipa?: string) =>
+    acceptGenerated(
+      [{ ko: '나는 어제 학교에 걸어갔다', en: 'I walked to school yesterday.', subject: 'I', verb: 'walked', skills: [], ...(ipa === undefined ? {} : { ipa }) }],
+      input
+    ).accepted[0]
+
+  it('빗금으로 감싸서 둔다', () => {
+    expect(made('aɪ ˈwɔkt tə ˈskul')?.ipa).toBe('/aɪ ˈwɔkt tə ˈskul/')
+    expect(made('/aɪ ˈwɔkt/')?.ipa).toBe('/aɪ ˈwɔkt/')
+    expect(made('[aɪ ˈwɔkt]')?.ipa).toBe('/aɪ ˈwɔkt/')
+  })
+
+  it('없거나 한글이 섞이면 두지 않되 문장은 받는다', () => {
+    const none = made()
+    expect(none).toBeDefined()
+    expect(none && 'ipa' in none).toBe(false)
+    expect(made('아이 워크트')).toBeDefined()
+    expect(made('아이 워크트')?.ipa).toBeUndefined()
+  })
+})

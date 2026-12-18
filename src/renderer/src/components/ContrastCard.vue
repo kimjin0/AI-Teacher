@@ -68,6 +68,7 @@ function onKey(e: KeyboardEvent): void {
     e.preventDefault()
     emit('next')
   } else if (e.key.toLowerCase() === 'l') speak(complete.value)
+  else if (e.key.toLowerCase() === 's') speak(complete.value, 0.6)
 }
 
 onMounted(() => window.addEventListener('keydown', onKey))
@@ -97,6 +98,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <p class="en">
         {{ complete }}
         <button class="ghost small" @click="speak(complete)">듣기 <kbd>L</kbd></button>
+        <button class="ghost small" @click="speak(complete, 0.6)">천천히 <kbd>S</kbd></button>
       </p>
       <p>{{ item.why }}</p>
       <div class="actions">

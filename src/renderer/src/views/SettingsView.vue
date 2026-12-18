@@ -3,6 +3,9 @@ import { onMounted, ref } from 'vue'
 import { MODELS, type AiFailure, type AiUsage, type ModelId } from '../../../ai/schemas'
 import { ai, aiUsage, clearAiKey, setAiKey, setAiModel } from '../ai'
 import { data, device, logOut, regradePending, setDevice, user } from '../state'
+import { canSpeak, setRate, setVoice, speak, speech } from '../speech'
+
+const SAMPLE = 'The book on the table belongs to my sister.'
 
 const name = ref(device.value)
 const saved = ref(false)
@@ -83,6 +86,31 @@ onMounted(async () => {
       </label>
       <p class="muted small">기록에 어느 노트북에서 했는지 남긴다. 앞으로 하는 기록부터 적용된다.</p>
       <button class="ghost" @click="saveName">{{ saved ? '저장했다' : '저장' }}</button>
+    </div>
+
+    <div v-if="canSpeak" class="card">
+      <p class="label">듣기 목소리</p>
+      <label class="field">
+        <span class="muted small">목소리</span>
+        <select :value="speech.chosen" @change="setVoice(($event.target as HTMLSelectElement).value)">
+          <option value="">알아서 고르기 ({{ speech.voices[0]?.name ?? '없음' }})</option>
+          <option v-for="v in speech.voices" :key="v.name" :value="v.name">
+            {{ v.name }} · {{ v.lang }}{{ v.better ? ' · 자연스러운 목소리' : '' }}
+          </option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="muted small">속도 {{ speech.rate.toFixed(2) }}</span>
+        <input type="range" min="0.6" max="1.3" step="0.05" :value="speech.rate" @input="setRate(Number(($event.target as HTMLInputElement).value))" />
+      </label>
+      <div class="actions">
+        <button class="ghost" @click="speak(SAMPLE)">들어 보기</button>
+        <button class="ghost" @click="speak(SAMPLE, 0.6)">천천히</button>
+      </div>
+      <p class="muted small">
+        이 기기에 깔린 영어 목소리다. 더 자연스러운 목소리는 macOS의 시스템 설정 → 손쉬운 사용 → 말하기 내용 → 시스템 음성 → 음성 관리에서
+        영어의 "고급" 또는 "프리미엄" 목소리를 내려받으면 여기에 나온다. 앱을 다시 켜야 보인다.
+      </p>
     </div>
 
     <div class="card">
