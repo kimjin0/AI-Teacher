@@ -110,7 +110,7 @@ export function nextUpLine(p: ChapterProgress, limit: number): string {
   return `${p.chapter}장 ${kind}${p.sessionsInChapter + 1}회차: ${def.title}. 조립 10문장(${limit}단어까지) + 말하기`
 }
 
-/** 내 것이 된 문장: 말하기에서 3초 안에 나온 문장 수 */
+/** 내 것이 된 문장: 말하기에서 제한 시간 안에 나온 문장 수 */
 export function ownedSentences(attempts: Attempt[]): number {
   const ids = new Set<string>()
   for (const a of attempts) if (a.mode === 'speak' && grammarOk(a)) ids.add(a.sentenceId)

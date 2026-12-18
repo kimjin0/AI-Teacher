@@ -1,12 +1,14 @@
 <script setup lang="ts">
-// 말하기 한 문장. 한국어를 보고 3초 안에 입으로 낸다. 그다음 정답과 소리를 듣고 스스로 누른다.
+// 말하기 한 문장. 한국어를 보고 제한 시간 안에 입으로 낸다. 그다음 정답과 소리를 듣고 스스로 누른다.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { SCHEMA, type Attempt, type Sentence } from '../../../core/types'
 import { fromInput, isComposing } from '../keys'
 import { speak, stopSpeaking } from '../speech'
 import { deviceName, saveAttempt } from '../state'
 
-const SPEAK_MS = 3000
+// 목표는 3초다(GUIDE 3장). 익숙해질 때까지 우선 10초로 둔다.
+const SPEAK_MS = 10000
+const SPEAK_SEC = SPEAK_MS / 1000
 
 const props = defineProps<{ sentence: Sentence; chapter: number; sessionId: string }>()
 const emit = defineEmits<{ next: [] }>()
@@ -57,7 +59,16 @@ async function answer(ok: boolean): Promise<void> {
 }
 
 function onKey(e: KeyboardEvent): void {
-  if (e.repeat || isComposing(e) || fromInput(e) || !revealed.value) return
+  if (e.repeat || isComposing(e) || fromInput(e)) return
+  if (!revealed.value) {
+    // 다 말했으면 기다리지 않고 정답을 본다.
+    if (e.key === 'Enter' && performance.now() - shownAt > 300) {
+      e.preventDefault()
+      clearTimeout(timer)
+      reveal()
+    }
+    return
+  }
   const key = e.key.toLowerCase()
   if (key === '1') void answer(true)
   else if (key === '2') void answer(false)
@@ -82,6 +93,7 @@ onBeforeUnmount(() => {
 
     <template v-if="!revealed">
       <p class="say">소리 내어 말한다</p>
+      <p class="label">다 말했으면 <kbd>Enter</kbd></p>
       <div class="timer" aria-hidden="true"><span :style="{ animationDuration: `${SPEAK_MS}ms` }" /></div>
     </template>
 
@@ -93,7 +105,7 @@ onBeforeUnmount(() => {
         <button class="ghost small" @click="speak(sentence.en, 0.6)">천천히 <kbd>S</kbd></button>
         <button class="ghost small" @click="speak(`${sentence.subject} ${sentence.verb}`)">뼈대만 <kbd>B</kbd></button>
       </div>
-      <p class="label">3초 안에 이 문장이 입에서 나왔는가</p>
+      <p class="label">{{ SPEAK_SEC }}초 안에 이 문장이 입에서 나왔는가</p>
       <div class="actions">
         <button class="primary" :disabled="busy" @click="answer(true)">나왔다 <kbd>1</kbd></button>
         <button class="ghost" :disabled="busy" @click="answer(false)">막혔다 <kbd>2</kbd></button>

@@ -182,7 +182,7 @@ function reviewFacts(): string[] {
   const facts = [
     `${chapter}장 ${chapterOf(chapter).title}. 문장 길이는 ${wordLimitAtStart}단어까지.`,
     `조립: ${build.value.total}문장 중 ${build.value.ok}문장을 맞혔다.`,
-    `말하기: ${speak.value.total}문장 중 ${speak.value.ok}문장이 3초 안에 나왔다.`
+    `말하기: ${speak.value.total}문장 중 ${speak.value.ok}문장이 제한 시간 안에 나왔다.`
   ]
   if (predictedNumber.value !== null) facts.push(`시작할 때 조립 ${predictedNumber.value}문장을 맞힐 것이라고 예측했다.`)
   for (const f of focus) facts.push(`오늘 겨냥한 기술: ${f.label} (${f.state})`)
